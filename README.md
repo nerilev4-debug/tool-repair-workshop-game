@@ -38,5 +38,5 @@ To play over the internet, run the server on a host with a permanent disk, or us
 | `js/ratings.js` | Move rating names, badges and rules |
 | `js/app.js` | Board, clocks, review, options; `BOTS` holds names and chat |
 | `js/club.js` | Rating, ladder, saved games, the You tab |
-| `js/train.js`, `js/puzzles.js` | Exercises, and the puzzle set made by `tools/make-puzzles.js` |
+| `js/train.js`, `js/puzzles.js` | Exercises, and the puzzle set made by `tools/make-puzzles.js` and verified by `tools/check-puzzles.js` |
 | `js/online.js`, `server/server.js` | Online play, both ends |
