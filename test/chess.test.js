@@ -82,3 +82,22 @@ test('player bots: book lines are legal and get played', () => {
   assert.equal(Engine.handle({ fen: Chess.START, moves: ['e2e4'], kind: 'play', level: 10 }).move, 'c7c6');
   assert.equal(Engine.LEVELS.length, 14);
 });
+
+const { classify } = require('../js/ratings.js');
+const judge = (fen, move, ctx = {}) => {
+  const pos = new Position(fen);
+  return classify(Engine.rate(pos, pos.parseSan(move) ? Chess.uci(pos.parseSan(move)) : move, 400), { white: !pos.side, ...ctx }).kind;
+};
+test('move ratings', () => {
+  // Legal's mate: Nxe5 gives up the queen and wins.
+  const legal = 'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5';
+  assert.equal(judge(legal, 'Nxe5'), 'brilliant');
+  assert.equal(judge('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', 'Ra8#'), 'best');
+  assert.equal(judge('4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1', 'Nxd5'), 'best'); // a loose queen is not a great find
+  assert.equal(judge('4k3/8/8/3q4/8/2N5/8/4K2R w - - 0 1', 'Rh2', { previous: { loss: 40 } }) !== 'best', true);
+  assert.equal(judge('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'Ba6'), 'blunder');
+  assert.equal(judge('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', 'Nc6', { previous: { loss: 45 } }), 'miss');
+  assert.equal(judge('rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2', 'g4'), 'blunder');
+  assert.equal(judge('7k/8/8/8/8/8/6q1/7K w - - 0 1', 'Kxg2'), 'forced');
+  assert.equal(judge(Chess.START, 'e4', { book: true }), 'book');
+});

@@ -165,11 +165,12 @@ function createEngine(Chess) {
   const rewind = (pos, n) => { while (pos.stack.length > n) pos.stack[pos.stack.length - 1].length === 4 ? pos.undoNull() : pos.undo(); };
 
   // Best move and score (White's point of view) within a time budget.
-  function think(pos, { ms = 500, depth = 40 } = {}) {
-    let root = pos.legal();
+  // `only` limits the search to some first moves; `keep` reuses what the last search learned.
+  function think(pos, { ms = 500, depth = 40, only = null, keep = false } = {}) {
+    let root = only ? [...only] : pos.legal();
     if (!root.length) return { move: null, cp: pos.inCheck() ? (pos.side ? MATE : -MATE) : 0, pv: [], depth: 0 };
     const mark = pos.stack.length;
-    nodes = 0; killers.fill(0); history.fill(0); ttInfo.fill(0);
+    nodes = 0; killers.fill(0); history.fill(0); if (!keep) ttInfo.fill(0);
     deadline = Infinity; // depth 1 always completes
     let result = { move: root[0], score: 0, depth: 0 };
     root = order(pos, root, 0, 0);
@@ -251,6 +252,48 @@ function createEngine(Chess) {
     return { move: pick && uci(pick), cp: pos.side ? -score : score, pv: [], depth: L.depth };
   }
 
+  // What the side to move wins, in centipawns, by capturing on s when both sides then trade sensibly.
+  function exchange(pos, s) {
+    const takers = pos.legal().filter(m => to(m) === s && m & CAPTURE);
+    if (!takers.length) return 0;
+    const m = takers.reduce((a, b) => VALUE[pos.board[from(b)] & 7] < VALUE[pos.board[from(a)] & 7] ? b : a);
+    const prize = VALUE[pos.board[s] & 7] || VALUE[1];
+    pos.make(m);
+    const net = prize - exchange(pos, s);
+    pos.undo();
+    return Math.max(0, net);
+  }
+
+  // The facts needed to judge the move `text` played from this position. Scores are White's view.
+  function rate(played, text, ms = 200) {
+    const finalMove = played.find(text);
+    played.make(finalMove);
+    const end = played.outcome();
+    played.undo();
+    // Drop the game's history: one repeat of an old position is not yet a draw.
+    const pos = new Chess.Position(played.fen()), legal = pos.legal(), m = pos.find(text);
+    const top = think(pos, { ms }), depth = top.depth, others = legal.filter(x => x !== m);
+    // Judge the played move at the same depth as the best one, so the two compare fairly.
+    let bestCp = top.cp, best = top.move, cp = top.cp;
+    if (best !== text) {
+      cp = think(pos, { ms: ms * 2, depth, only: [m], keep: true }).cp;
+      if (pos.side ? cp <= bestCp : cp >= bestCp) { best = text; bestCp = cp; }
+    }
+    const secondCp = best === text && others.length ? think(pos, { ms, depth, only: others, keep: true }).cp : null;
+    const taken = m & CAPTURE ? VALUE[pos.board[to(m)] & 7] || VALUE[1] : 0;
+    pos.make(m);
+    let risk = 0;
+    for (let s = 0; s < 120; s++) {
+      if (s & 0x88) continue;
+      const p = pos.board[s], t = p & 7;
+      if (t > 1 && t < 6 && p >> 3 !== pos.side) risk = Math.max(risk, exchange(pos, s));
+    }
+    const easy = taken - exchange(pos, to(m)) >= 200; // simply takes something loose
+    pos.undo();
+    if (end) cp = end.score === '1-0' ? MATE : end.score === '0-1' ? -MATE : 0;
+    return { move: text, best, bestCp, cp, secondCp, legal: legal.length, mates: end?.reason === 'checkmate', sacrifice: !promo(m) && risk - taken >= 200, easy };
+  }
+
   // One request in, one answer out: { fen, moves, kind, level, ms }.
   function handle(job) {
     const pos = new Chess.Position(job.fen), sans = [], track = job.kind === 'play' && LEVELS[job.level].book;
@@ -259,8 +302,9 @@ function createEngine(Chess) {
       if (track) sans.push(pos.san(m).replace(/[+#]/, ''));
       pos.make(m);
     }
+    if (job.kind === 'rate') return rate(pos, job.move, job.ms);
     return job.kind === 'play' ? play(pos, job.level, job.ms, Math.random, job.fen === Chess.START ? sans : null) : think(pos, job);
   }
-  return { think, play, evaluate, handle, MATE, LEVELS, BOOKS };
+  return { think, rate, play, evaluate, handle, MATE, LEVELS, BOOKS };
 }
 if (typeof module !== 'undefined') module.exports = createEngine;

@@ -19,7 +19,7 @@ const BOTS = [
   { name: 'Rex', face: 'K', about: 'Deep calculation. Expect to be punished for every slip.' },
   { name: 'Gotham bot', face: 'N', tint: '#2f6fa8', about: 'Teaches while it beats you. London and Vienna as White, Caro–Kann as Black. Plays around level 9.',
     chat: { start: ['Let’s get a lesson out of this one.', 'Develop, castle, then we talk.'], capture: ['And that piece is gone. Was it defended?', 'Always count attackers and defenders.'], lost: ['Good capture. I’m going to need a recap of that.', 'Okay, you saw it. Nice.'], check: ['Checks, captures, attacks. In that order.'], win: ['Go review that one. The lesson is in there.'], lose: ['You beat the teacher. Well played!'], draw: ['A draw. Nobody has to delete anything.'] } },
-  { name: 'Magnus bot', face: 'K', tint: '#3b3f46', about: 'Classical openings, the longest think of any bot, and it never agrees to a draw. The toughest opponent here.',
+  { name: 'Magnus bot', face: 'K', tint: '#8793a0', about: 'Classical openings, the longest think of any bot, and it never agrees to a draw. The toughest opponent here.',
     chat: { start: ['Any opening is fine.', 'Let’s just play chess.'], capture: ['That helps.', 'A small edge is enough.'], lost: ['Hm. Interesting.', 'I can still play this.'], check: ['Check.'], win: ['The endgame was always coming.'], lose: ['Deserved. Again?'], draw: ['I would have played on.'] } },
   { name: 'Hikaru bot', face: 'Q', tint: '#b3402e', about: 'Moves almost at once. Offbeat b3 openings as White, King’s Indian and Najdorf as Black. Best met with a fast clock.',
     chat: { start: ['Quick one? Quick one.', 'Let’s go, fast hands.'], capture: ['Takes, takes, and I’m just up here.', 'That one’s free, thank you.'], lost: ['Okay, okay, still fine.', 'Wait, did I just give that away?'], check: ['Check, and the clock’s ticking.'], win: ['Good game. Run it back?'], lose: ['No way. Okay, next game.'], draw: ['Draw. Next!'] } },
@@ -30,14 +30,14 @@ const MODES = [['bot', 'Computer'], ['local', 'Two players'], ['analysis', 'Anal
 const SIDES = [['w', 'White'], ['r', 'Random'], ['b', 'Black']];
 const TIMES = [['', 'No clock'], ['1+0', '1 + 0'], ['3+2', '3 + 2'], ['5+0', '5 + 0'], ['10+0', '10 + 0'], ['15+10', '15 + 10'], ['30+0', '30 + 0']];
 const THEMES = [['green', 'Green'], ['walnut', 'Walnut'], ['blue', 'Blue']];
-const MARKS = { inaccuracy: '?!', mistake: '?', blunder: '??' };
 
 // ---------- State. `game` and `prefs` are plain JSON and are what gets saved. ----------
-let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, sound: true, eval: false, record: {} };
+let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, rate: true, sound: true, eval: false, record: {} };
 let game, line; // line[i] = the position after i moves: { fen, san, uci, check }
 let live;       // Position at the end of the line
 let view = 0, flipped = false, selected = -1, targets = [], cursor = square('e2');
-let turnStart = 0, token = 0, thinking = false, hintMove = null, arrows = [], evals = {}, reviewing = 0, tab = 'New';
+let turnStart = 0, token = 0, thinking = false, hintMove = null, arrows = [], evals = {}, tab = 'New';
+let premove = null, epoch = 0; // premove: [from, to]; epoch changes whenever the line is replaced
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} };
 const state = () => ({ game: { ...game, left: game.left.map((_, c) => remaining(c)) }, prefs, flipped, tab });
@@ -45,7 +45,7 @@ const state = () => ({ game: { ...game, left: game.left.map((_, c) => remaining(
 function newGame(over = {}) {
   const [base, inc] = prefs.mode === 'analysis' || !prefs.time ? [0, 0] : prefs.time.split('+').map(Number);
   const side = prefs.side === 'r' ? 'wb'[Math.random() * 2 | 0] : prefs.side;
-  setGame({ mode: prefs.mode, level: prefs.level, human: side, base: base * 60000, inc: inc * 1000, fen: START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: null, ...over });
+  setGame({ mode: prefs.mode, level: prefs.level, human: side, base: base * 60000, inc: inc * 1000, fen: START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: false, rates: [], ...over });
   flipped = game.mode === 'bot' && game.human === 'b';
   chat = ''; talk('start'); render(); save(); botTurn();
 }
@@ -60,6 +60,8 @@ function setGame(g) {
   cancelWork();
   game = g; live = new Position(g.fen); line = [{ fen: g.fen, check: live.inCheck() }];
   for (const u of g.moves) step(u);
+  game.rates = (g.rates || []).slice(0, g.moves.length); game.review = g.review === true;
+  epoch++; judge.stop(); judging = false; premove = null;
   view = line.length - 1; deselect(); arrows = []; hintMove = null; evals = {};
   turnStart = performance.now(); lastFlag = false; $('over').hidden = true; $('promo').hidden = true;
 }
@@ -100,8 +102,8 @@ class Brain {
   }
   stop() { this.epoch = (this.epoch || 0) + 1; this.worker?.terminate(); this.worker = null; this.jobs.clear(); }
 }
-const player = new Brain(), analyst = new Brain();
-function cancelWork() { token++; thinking = false; reviewing = 0; evalBusy = false; player.stop(); if (analyst.jobs.size) analyst.stop(); }
+const player = new Brain(), analyst = new Brain(), judge = new Brain();
+function cancelWork() { token++; thinking = false; premove = null; evalBusy = false; player.stop(); if (analyst.jobs.size) analyst.stop(); }
 const jobAt = i => ({ fen: line[0].fen, moves: game.moves.slice(0, i) });
 
 async function botTurn() {
@@ -126,8 +128,9 @@ function play(u) {
     game.left[c] = t + game.inc;
   }
   if (game.mode === 'analysis' && !atEnd()) { game.moves.length = view; const at = view; setGame(game); view = at; }
-  const follow = atEnd();
-  game.moves.push(u); game.clocks.push([...game.left]); game.review = null;
+  const follow = atEnd(), held = human(c) ? -1 : selected, waiting = premove;
+  premove = null;
+  game.moves.push(u); game.clocks.push([...game.left]); game.review = false;
   step(u); turnStart = performance.now(); arrows = []; hintMove = null;
   if (follow || human(c)) view = line.length - 1;
   deselect();
@@ -135,7 +138,17 @@ function play(u) {
   sound(last.check ? 'check' : last.capture ? 'capture' : 'move');
   if (!human(c) && last.check) talk('check'); else if (last.capture && !end) talk(human(c) ? 'lost' : 'capture');
   if (tab === 'New') show('Game');
-  if (end) finish(end); else { render(); save(); botTurn(); }
+  if (end) finish(end); else {
+    render(); save();
+    // The computer has replied: play the premove if it is legal now, or keep hold of a piece picked up meanwhile.
+    const ready = waiting && live.legal().filter(m => Chess.from(m) === waiting[0] && Chess.to(m) === waiting[1]);
+    if (ready?.length) {
+      const mine = token, n = line.length;
+      setTimeout(() => { if (mine === token && n === line.length && !over()) play(Chess.uci(ready[0])); }, 120); // queen first
+    } else if (held >= 0 && atEnd() && own(held)) { select(held); render(); }
+    botTurn();
+  }
+  rateMoves();
 }
 
 function finish(result) {
@@ -148,7 +161,7 @@ function finish(result) {
     r[how]++;
   }
   setTimeout(() => sound('end'), 250);
-  render(); save();
+  render(); save(); rateMoves();
   $('overTitle').textContent = headline(); $('overText').textContent = reason();
   $('overReview').hidden = game.moves.length < 2;
   $('over').hidden = false;
@@ -176,19 +189,37 @@ function takeBack() {
   if (game.moves.length < n) return;
   game.moves.length -= n; game.clocks.length -= n;
   game.left = [...(game.clocks.at(-1) || [game.base, game.base])];
-  game.review = null; setGame(game); render(); save(); botTurn();
+  game.review = false; setGame(game); render(); save(); botTurn();
 }
 
 // ---------- Moving pieces by hand ----------
-const canMove = () => $('promo').hidden && !over() && (game.mode === 'analysis' || (atEnd() && human(turn())));
+const canMove = () => $('promo').hidden && !over() && (game.mode === 'analysis' || atEnd());
+// While the computer thinks, the player can queue one move.
+const premoving = () => game.mode === 'bot' && !over() && atEnd() && !human(turn());
+const mover = () => premoving() ? turn() ^ 1 : shown.side;
 let shown; // Position on the board, which may be an earlier one
 function deselect() { selected = -1; targets = []; }
-function select(s) { selected = s; targets = shown.legal().filter(m => Chess.from(m) === s); }
-const own = s => shown.board[s] && shown.board[s] >> 3 === shown.side;
+function select(s) { selected = s; targets = premoving() ? reach(s) : shown.legal().filter(m => Chess.from(m) === s); }
+const own = s => shown.board[s] && shown.board[s] >> 3 === mover();
+// Every square a piece could go to once the board changes, whatever stands in its way now.
+function reach(s) {
+  const type = shown.board[s] & 7, c = mover(), out = [], fwd = c ? -1 : 1;
+  for (let t = 0; t < 128; t++) {
+    if (t & 0x88 || t === s) continue;
+    const dx = Math.abs((t & 7) - (s & 7)), up = (t >> 4) - (s >> 4), dy = Math.abs(up);
+    const line = !dx || !dy, diagonal = dx === dy;
+    const ok = type === 1 ? (up === fwd && dx < 2) || (up === 2 * fwd && !dx && s >> 4 === (c ? 6 : 1))
+      : type === 2 ? dx * dy === 2 : type === 3 ? diagonal : type === 4 ? line : type === 5 ? line || diagonal
+      : (dx < 2 && dy < 2) || (!dy && dx === 2 && s === (c ? 116 : 4) && shown.castling & (t > s ? 1 : 2) << c * 2);
+    if (ok) out.push(s | t << 7);
+  }
+  return out;
+}
 
 function tryMove(t) {
   const options = targets.filter(m => Chess.to(m) === t);
   if (!options.length) return false;
+  if (premoving()) { premove = [selected, t]; deselect(); render(); return true; }
   if (options.length > 1) { choosePromotion(options); return true; }
   play(Chess.uci(options[0])); return true;
 }
@@ -208,6 +239,7 @@ const closePromo = () => { if (!$('promo').hidden) { $('promo').hidden = true; d
 
 function activate(s) { // a tap, or Enter on a focused square
   if (!canMove()) return;
+  premove = null;
   if (selected >= 0 && tryMove(s)) return;
   if (s !== selected && own(s)) select(s); else deselect();
   render();
@@ -224,10 +256,11 @@ const board = $('squares');
 board.addEventListener('pointerdown', e => {
   const s = at(e);
   if (closePromo()) return;
-  if (e.button === 2) { arrowFrom = s; return; }
+  if (e.button === 2) { if (premove) { premove = null; render(); } else arrowFrom = s; return; }
   if (e.button || s < 0) return;
   if (arrows.length) { arrows = []; drawArrows(); }
   if (!canMove()) return;
+  premove = null;
   if (own(s) && !(selected >= 0 && targets.some(m => Chess.to(m) === s))) {
     drag = { s, again: selected === s, id: e.pointerId, x: e.clientX, y: e.clientY, el: men.get(s)?.el };
     select(s); render();
@@ -293,7 +326,7 @@ function drawBoard() {
   }
   for (const b of board.children) {
     const s = +b.dataset.s, p = shown.board[s], dot = targets.some(m => Chess.to(m) === s);
-    b.className = [((s >> 4) + s) & 1 ? '' : 'dk', s === checked ? 'check' : s === selected ? 'sel' : last?.includes(s) ? 'last' : '',
+    b.className = [((s >> 4) + s) & 1 ? '' : 'dk', s === checked ? 'check' : s === selected ? 'sel' : premove?.includes(s) ? 'pre' : last?.includes(s) ? 'last' : '',
       dot && prefs.dots ? (p ? 'dot cap' : 'dot') : '', mayMove && own(s) ? 'mine' : ''].join(' ');
     b.tabIndex = s === cursor ? 0 : -1;
     b.setAttribute('aria-label', name(s) + (p ? `, ${p >> 3 ? 'black' : 'white'} ${WORDS[p & 7]}` : '') + (s === selected ? ', selected' : dot ? ', legal move' : ''));
@@ -324,7 +357,7 @@ function drawArrows() {
   const list = arrows.map(a => [...a, '#e08a1e']);
   const add = (u, colour) => u && list.push([square(u), square(u.slice(2)), colour]);
   if (hintMove && atEnd()) add(hintMove, '#1d6fb8');
-  if (game.review && view && !reviewing) { const r = game.review[view - 1]; if (r?.best && r.best !== line[view].uci) add(r.best, '#1d8a4e'); }
+  if (reviewed() && view) { const r = game.rates[view - 1]; if (r?.best && r.best !== line[view].uci) add(r.best, '#1d8a4e'); }
   $('arrows').innerHTML = list.map(([a, b, c]) => {
     const [x1, y1] = place(a).map(v => v + .5), [x2, y2] = place(b).map(v => v + .5);
     if (a === b) return `<circle cx="${x1}" cy="${y1}" r=".44" fill="none" stroke="${c}" stroke-width=".08"/>`;
@@ -375,8 +408,8 @@ setInterval(() => {
 function drawMoves() {
   const first = new Position(line[0].fen), off = first.side, rows = [];
   for (let i = 1; i < line.length; i++) {
-    const n = i - 1 + off, r = n >> 1, kind = !reviewing && game.review?.[i - 1]?.kind;
-    (rows[r] ||= ['', ''])[n & 1] = `<button type="button" data-i="${i}"${i === view ? ' aria-current="true"' : ''}>${line[i].san}${MARKS[kind] ? `<em class="${kind}" title="${kind}">${MARKS[kind]}</em>` : ''}</button>`;
+    const n = i - 1 + off, r = n >> 1, kind = (prefs.rate || reviewed()) && game.rates[i - 1]?.kind;
+    (rows[r] ||= ['', ''])[n & 1] = `<button type="button" data-i="${i}"${i === view ? ' aria-current="true"' : ''}>${line[i].san}${kind ? badge(kind) : ''}</button>`;
   }
   if (off && rows[0]) rows[0][0] = '<span>…</span>';
   const html = rows.map((r, i) => `<li><span>${first.full + i}.</span>${r.join('')}</li>`).join('');
@@ -409,24 +442,23 @@ function render() {
   $('undo').hidden = over(); $('undo').disabled = !n || (game.mode === 'bot' && human(turn()) && n < 2);
   $('draw').hidden = $('resign').hidden = !playing; $('draw').disabled = !n || !human(turn());
   if (armed && !playing) disarm();
-  $('reviewBtn').hidden = playing || !!game.review || !!reviewing || n < 2;
+  $('reviewBtn').hidden = playing || game.review || n < 2;
   $('again').hidden = playing;
   $('again').textContent = game.mode === 'analysis' ? 'Clear board' : 'Play again';
   $('first').disabled = $('prev').disabled = !view;
   $('next').disabled = $('last').disabled = atEnd();
-  drawReview(); drawEval();
+  drawVerdict(); drawReview(); drawEval();
 }
 
 // ---------- Evaluation ----------
-const showEval = () => game.mode === 'analysis' || (over() ? !!game.review : prefs.eval);
-const chance = cp => Math.abs(cp) > MATE - 200 ? (cp > 0 ? 100 : 0) : 100 / (1 + Math.exp(-0.00368208 * cp)); // White's winning chance, %
+const showEval = () => game.mode === 'analysis' || (over() ? game.review : prefs.eval);
 const scoreText = cp => Math.abs(cp) > MATE - 200 ? (cp > 0 ? '' : '−') + 'M' + Math.ceil((MATE - Math.abs(cp)) / 2) : (cp > 0 ? '+' : cp < 0 ? '−' : '') + (Math.abs(cp) / 100).toFixed(1);
 let evalBusy = false;
 async function drawEval() {
   const on = showEval(), bar = $('evalbar'), box = $('engine');
-  bar.hidden = !on; box.hidden = game.mode !== 'analysis' || !!reviewing;
+  bar.hidden = !on; box.hidden = game.mode !== 'analysis' ;
   if (!on) return;
-  const i = view, key = line[i].fen, got = evals[key] || null;
+  const i = view, key = line[i].fen, r = game.rates[i - 1], got = evals[key] || (box.hidden && r ? { cp: r.cp } : null);
   if (got) {
     const cp = got.cp, up = chance(cp), text = scoreText(cp), b = bar.lastChild;
     bar.firstChild.style.height = up + '%';
@@ -438,7 +470,7 @@ async function drawEval() {
     return;
   }
   if (!box.hidden) box.innerHTML = '<span>Thinking…</span>';
-  if (evalBusy || reviewing) return;
+  if (evalBusy) return;
   evalBusy = true;
   const mine = token, ans = await analyst.ask({ kind: 'think', ms: game.mode === 'analysis' ? 700 : 250, ...jobAt(i) });
   if (mine !== token) return;
@@ -453,50 +485,65 @@ function sanLine(i, pv) {
   }).join(' ');
 }
 
-// ---------- Review ----------
-async function review() {
-  $('over').hidden = true; show('Game');
-  if (reviewing || game.review) return render();
-  analyst.stop(); evalBusy = false; token++;
-  const mine = token, n = line.length, out = [];
-  reviewing = 0.001; render();
-  for (let i = 0; i < n; i++) {
-    const ans = await analyst.ask({ kind: 'think', ms: 160, ...jobAt(i) });
-    if (mine !== token) return;
-    out.push(ans); reviewing = (i + 1) / n;
-    const bar = $('review').querySelector('progress'); if (bar) bar.value = reviewing;
+// ---------- Move ratings and review ----------
+// Rates moves in the background, the one on the board first. game.rates[i] belongs to move i.
+let judging = false;
+async function rateMoves() {
+  if (judging || !(prefs.rate || game.review)) return;
+  const todo = i => i >= 0 && i < game.moves.length && !game.rates[i], n = game.moves.length;
+  const i = [view - 1, view - 2, n - 1, n - 2].find(todo) ?? game.moves.findIndex((_, k) => todo(k));
+  if (i < 0) return;
+  judging = true;
+  const mine = epoch, facts = await judge.ask({ kind: 'rate', move: game.moves[i], ms: over() ? 130 : 200, ...jobAt(i) });
+  if (mine !== epoch) return;
+  judging = false;
+  const white = !((i + (line[0].fen.split(' ')[1] === 'b')) & 1);
+  const book = line[0].fen === START && i < 24 && inBook(line.slice(1, i + 2).map(p => p.san));
+  game.rates[i] = classify(facts, { white, book, previous: game.rates[i - 1] });
+  render(); save(); rateMoves();
+}
+const rated = () => game.moves.filter((_, i) => game.rates[i]).length;
+const reviewed = () => game.review && rated() === game.moves.length;
+function review() {
+  $('over').hidden = true; game.review = true; view = Math.min(1, line.length - 1);
+  show('Game'); render(); save(); rateMoves();
+}
+function drawVerdict() {
+  const box = $('verdict'), on = (prefs.rate || reviewed()) && view > 0;
+  box.hidden = !on;
+  const rows = [], marks = [];
+  if (on) for (const i of [view - 1, view - 2]) {
+    if (i < 0) continue;
+    const r = game.rates[i], v = line[i + 1].san;
+    if (!r) { if (i === view - 1) rows.push(`<p><span>Rating ${v}…</span></p>`); continue; }
+    let more = '';
+    if (r.best !== line[i + 1].uci && r.loss >= 5 && r.kind !== 'book') { const p = new Position(line[i].fen); more = ` Better was <b>${p.san(p.find(r.best))}</b>.`; }
+    rows.push(`<p>${badge(r.kind)}<span><b>${v}</b> ${KINDS[r.kind].say}${more}</span></p>`);
+    // Badge the piece that moved, unless the next move landed on the same square.
+    const t = line[i + 1].uci.slice(2, 4);
+    if (i === view - 1 || line[view].uci.slice(2, 4) !== t) { const [x, y] = place(square(t)); marks.push(`<i style="left:${x * 12.5 + 8.3}%;top:${y * 12.5}%">${badge(r.kind)}</i>`); }
   }
-  const end = game.result;
-  if (end?.score === '1/2-1/2' && out.length && end.reason !== 'agreement') out[n - 1].cp = 0;
-  const first = new Position(line[0].fen).side;
-  const rate = game.moves.map((u, i) => {
-    const white = !((i + first) & 1), a = chance(out[i].cp), b = chance(out[i + 1].cp);
-    const same = u === out[i].move, loss = same ? 0 : Math.max(0, white ? a - b : b - a);
-    const kind = same ? 'best' : loss >= 20 ? 'blunder' : loss >= 10 ? 'mistake' : loss >= 5 ? 'inaccuracy' : 'good';
-    return { kind, loss, best: out[i].move, white };
-  });
-  game.review = rate; game.evals = out.map(({ cp, pv, depth }) => ({ cp, pv: pv.slice(0, 5), depth }));
-  line.forEach((p, i) => { evals[p.fen] = game.evals[i]; });
-  reviewing = 0; view = Math.min(1, n - 1); render(); save();
+  const html = rows.join('');
+  if (box._html !== html) box.innerHTML = box._html = html;
+  $('badges').innerHTML = marks.join('');
 }
 function drawReview() {
-  const box = $('review'), r = game.review;
-  box.hidden = !r && !reviewing;
-  if (reviewing) { if (!box.querySelector('progress')) box.innerHTML = '<label>Checking every move<progress max="1" value="0"></progress></label>'; return; }
-  if (!r) return;
-  const card = white => {
-    const mine = r.filter(m => m.white === white), of = k => mine.filter(m => m.kind === k).length;
-    const acc = mine.length ? mine.reduce((s, m) => s + Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * m.loss) - 3.1669)), 0) / mine.length : 100;
-    const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-    return `<div class="${white ? 'w' : 'b'}">${white ? 'White' : 'Black'} accuracy<b>${acc.toFixed(1)}%</b>${plural(of('mistake'), 'mistake')}, ${plural(of('blunder'), 'blunder')}</div>`;
-  };
-  const ev = game.evals, n = ev.length - 1, pts = ev.map((e, i) => `${i / n * 100} ${100 - chance(e.cp)}`);
-  let say = 'Starting position';
-  if (view) {
-    const m = r[view - 1], best = new Position(line[view - 1].fen), san = best.san(best.find(m.best)), v = line[view].san;
-    say = m.kind === 'best' ? `<b class="best">${v}</b> was the engine’s choice.` : m.kind === 'good' ? `<b>${v}</b> is fine. The engine preferred ${san}.` : `<b class="${m.kind}">${v}</b> is ${m.kind === 'inaccuracy' ? 'an' : 'a'} ${m.kind}. Better was <b class="best">${san}</b>.`;
+  const box = $('review'), n = game.moves.length;
+  box.hidden = !game.review || !n;
+  if (box.hidden) return;
+  if (!reviewed()) {
+    if (!box.querySelector('progress')) box.innerHTML = '<label>Checking every move<progress max="1" value="0"></progress></label>';
+    box.querySelector('progress').value = rated() / n; return;
   }
-  box.innerHTML = `<div class="acc">${card(true)}${card(false)}</div><svg id="graph" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="White’s winning chances through the game"><path d="M0 100L${pts.join('L')}L100 100z"/><line class="z" x1="0" x2="100" y1="50" y2="50"/><line x1="${view / n * 100}" x2="${view / n * 100}" y1="0" y2="100"/></svg><p id="say">${say}</p>`;
+  const r = game.rates;
+  const card = white => {
+    const mine = r.filter(m => m.white === white);
+    const acc = mine.length ? mine.reduce((s, m) => s + Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * m.loss) - 3.1669)), 0) / mine.length : 100;
+    const counts = Object.keys(KINDS).map(k => [k, mine.filter(m => m.kind === k).length]).filter(c => c[1]);
+    return `<div class="${white ? 'w' : 'b'}">${white ? 'White' : 'Black'} accuracy<b>${acc.toFixed(1)}%</b><p>${counts.map(([k, c]) => `<span title="${k}">${badge(k)}${c}</span>`).join('')}</p></div>`;
+  };
+  const pts = [r[0].before, ...r.map(m => m.cp)].map((cp, i) => `${i / n * 100} ${100 - chance(cp)}`);
+  box.innerHTML = `<div class="acc">${card(true)}${card(false)}</div><svg id="graph" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="White’s winning chances through the game"><path d="M0 100L${pts.join('L')}L100 100z"/><line class="z" x1="0" x2="100" y1="50" y2="50"/><line x1="${view / n * 100}" x2="${view / n * 100}" y1="0" y2="100"/></svg>`;
 }
 $('review').addEventListener('click', e => {
   const g = e.target.closest('#graph'); if (!g) return;
@@ -559,8 +606,8 @@ function controls() {
   radios('bots', 'level', cards.slice(0, LEVELS), setup); radios('stars', 'level', cards.slice(LEVELS), setup);
   const paint = () => { document.documentElement.dataset.board = prefs.board; };
   radios('themes', 'board', THEMES, paint); paint(); setup();
-  for (const [id, key] of [['setDots', 'dots'], ['setSound', 'sound'], ['setEval', 'eval']]) {
-    $(id).checked = prefs[key]; $(id).onchange = e => { prefs[key] = e.target.checked; render(); save(); };
+  for (const [id, key] of [['setDots', 'dots'], ['setRate', 'rate'], ['setSound', 'sound'], ['setEval', 'eval']]) {
+    $(id).checked = prefs[key]; $(id).onchange = e => { prefs[key] = e.target.checked; render(); save(); rateMoves(); };
   }
 }
 function drawRecord() {
@@ -568,18 +615,19 @@ function drawRecord() {
   $('record').innerHTML = rows.join('') || 'No finished games yet. Results against each opponent are kept in this browser.';
 }
 
-const go = i => { closePromo(); view = Math.max(0, Math.min(line.length - 1, i)); deselect(); $('over').hidden = true; render(); };
+const go = i => { closePromo(); view = Math.max(0, Math.min(line.length - 1, i)); deselect(); $('over').hidden = true; render(); rateMoves(); };
 $('first').onclick = () => go(0); $('prev').onclick = () => go(view - 1);
 $('next').onclick = () => go(view + 1); $('last').onclick = () => go(line.length);
 $('flip').onclick = () => { closePromo(); flipped = !flipped; render(); save(); };
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!closePromo()) { $('over').hidden = true; deselect(); render(); } return; }
+  if (e.key === 'Escape') { if (!closePromo()) { $('over').hidden = true; premove = null; deselect(); render(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const i = { ArrowLeft: view - 1, ArrowRight: view + 1, Home: 0, End: line.length }[e.key];
   if (i !== undefined) { e.preventDefault(); go(i); } else if (e.key === 'f') $('flip').click();
 });
-$('paneNew').onsubmit = e => { e.preventDefault(); newGame(); show('Game'); save(); };
+// A plain click: form submission is blocked in sandboxed previews.
+$('start').onclick = () => { newGame(); show('Game'); save(); document.querySelector('.stage').scrollIntoView({ block: 'nearest' }); };
 $('undo').onclick = takeBack;
 $('hint').onclick = async () => {
   const mine = token, n = line.length; $('hint').disabled = true;
@@ -639,7 +687,7 @@ $('load').onclick = () => {
     const isFen = /^[rnbqkp1-8]+(\/[rnbqkp1-8]+){7}/i.test(text);
     const { fen, tags, moves } = isFen ? { fen: new Position(text).fen(), tags: {}, moves: [] } : Chess.parsePgn(text);
     if (!isFen && !moves.length && !tags.FEN) throw new Error('No moves found');
-    newGame({ mode: 'analysis', base: 0, inc: 0, left: [0, 0], fen, moves, names: [tags.White || 'White', tags.Black || 'Black'] });
+    newGame({ mode: 'analysis', rates: [], base: 0, inc: 0, left: [0, 0], fen, moves, names: [tags.White || 'White', tags.Black || 'Black'] });
     $('pgnNote').textContent = ''; show('Game'); go(0); save();
   } catch (e) { $('pgnNote').textContent = `Could not load that. ${e.message}`; }
 };
@@ -652,8 +700,7 @@ function start(data) {
     if (saved?.game) {
       prefs = { ...prefs, ...saved.prefs };
       controls(); show(saved.tab || 'New'); setGame(saved.game); flipped = !!saved.flipped;
-      if (game.review && game.evals) line.forEach((p, i) => { evals[p.fen] = game.evals[i]; });
-      render(); botTurn(); return;
+      render(); botTurn(); rateMoves(); return;
     }
   } catch (e) { console.warn('Saved game ignored', e); }
   controls(); show('New'); newGame();

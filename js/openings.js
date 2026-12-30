@@ -14,6 +14,11 @@ const OPENINGS = Object.entries({
   'd4 Nf6': 'Indian defence', 'd4 Nf6 Bg5': 'Trompowsky attack', 'd4 Nf6 c4 e6 Nc3 Bb4': 'Nimzo-Indian defence', 'd4 Nf6 c4 e6 Nf3 b6': "Queen's Indian defence", 'd4 Nf6 c4 e6 Nf3 Bb4': 'Bogo-Indian defence', 'd4 Nf6 c4 e6 g3': 'Catalan opening', 'd4 Nf6 c4 g6': "King's Indian defence", 'd4 Nf6 c4 g6 Nc3 d5': 'Grünfeld defence', 'd4 Nf6 c4 c5 d5': 'Benoni defence', 'd4 Nf6 c4 c5 d5 b5': 'Benko gambit', 'd4 Nf6 c4 e5': 'Budapest gambit', 'd4 f5': 'Dutch defence', 'd4 e6': 'Horwitz defence', 'd4 c5': 'Old Benoni defence',
   'c4 e5': 'English opening: reversed Sicilian', 'c4 c5': 'English opening: symmetrical', 'c4 Nf6': 'English opening: Anglo-Indian', 'Nf3 d5': 'Réti opening', 'Nf3 d5 g3': "King's Indian attack", 'Nf3 d5 c4': 'Réti gambit',
 }).sort((a, b) => b[0].length - a[0].length);
+// Is this exact start of a game part of a known line?
+const inBook = sans => {
+  const line = sans.map(s => s.replace(/[+#]/, '')).join(' ') + ' ';
+  return OPENINGS.some(([moves]) => (moves + ' ').startsWith(line));
+};
 // sans: the game's moves in SAN, from the normal starting position.
 const openingName = sans => {
   const line = sans.map(s => s.replace(/[+#]/, '')).join(' ') + ' ';

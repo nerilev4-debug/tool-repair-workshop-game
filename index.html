@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Club chess</title>
-<meta name="claude:search" content="A playable chess game in the style of an online chess site. Play ten computer levels or four bots with styles inspired by well-known players, share the board with a friend on one device, or explore moves with an engine. It has clocks, a move list, hints, takebacks, game review with accuracy and an evaluation graph, and PGN and FEN import. A green and cream tournament board with a side panel.">
+<meta name="claude:search" content="A playable chess game in the style of an online chess site. Play ten computer levels or four bots with styles inspired by well-known players, share the board with a friend on one device, or explore moves with an engine. Every move gets a rating from brilliant to blunder. It has premoves, clocks, a move list, hints, takebacks, game review with accuracy and an evaluation graph, and PGN and FEN import. A green and cream tournament board with a side panel.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -18,6 +18,7 @@
       <div id="board">
         <div id="squares" role="group" aria-label="Chess board. Arrow keys move between squares, Enter picks up and puts down."></div>
         <div id="pieces" aria-hidden="true"></div>
+        <div id="badges" aria-hidden="true"></div>
         <svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
         <div id="promo" hidden role="dialog" aria-label="Promote pawn to"></div>
         <div id="over" hidden role="dialog" aria-labelledby="overTitle">
@@ -38,18 +39,19 @@
       <button role="tab" id="tabMore" aria-controls="paneMore">Options</button>
     </nav>
 
-    <form id="paneNew" role="tabpanel" aria-labelledby="tabNew">
+    <div id="paneNew" role="tabpanel" aria-labelledby="tabNew">
       <fieldset class="seg"><legend>Play</legend><div id="modes"></div></fieldset>
       <fieldset id="botField"><legend>Computer level</legend><div id="bots"></div><h3>Player bots</h3><div id="stars"></div><p id="botAbout"></p><small>Player bots are unofficial fan tributes. They imitate a style and are not made or endorsed by the players.</small></fieldset>
       <fieldset class="seg" id="sideField"><legend>Your pieces</legend><div id="sides"></div></fieldset>
       <fieldset class="seg" id="timeField"><legend>Minutes + seconds added per move</legend><div id="times"></div></fieldset>
-      <button class="main" id="start">Play</button>
-    </form>
+      <button type="button" class="main" id="start">Play</button>
+    </div>
 
     <div id="paneGame" role="tabpanel" aria-labelledby="tabGame">
       <p id="status" role="status"></p>
       <p id="opening"></p>
       <p id="chat" hidden></p>
+      <div id="verdict" aria-live="polite" hidden></div>
       <div id="review" hidden></div>
       <div id="engine" hidden></div>
       <ol id="moves" aria-label="Moves"></ol>
@@ -70,6 +72,7 @@
     <div id="paneMore" role="tabpanel" aria-labelledby="tabMore">
       <fieldset class="seg"><legend>Board</legend><div id="themes"></div></fieldset>
       <label class="check"><input type="checkbox" id="setDots">Show legal moves</label>
+      <label class="check"><input type="checkbox" id="setRate">Rate every move</label>
       <label class="check"><input type="checkbox" id="setSound">Sounds</label>
       <label class="check"><input type="checkbox" id="setEval">Evaluation bar while playing</label>
       <h2>Your record</h2><div id="record"></div>
@@ -84,6 +87,7 @@
 <script src="js/engine.js"></script>
 <script src="js/pieces.js"></script>
 <script src="js/openings.js"></script>
+<script src="js/ratings.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
