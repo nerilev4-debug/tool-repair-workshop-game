@@ -39,6 +39,7 @@ function classify(facts, { white, book, previous }) {
     if (loss >= 2) return 'good';
     return loss ? 'excellent' : 'best';
   };
-  return { kind: kind(), loss, best: facts.best, white, before: facts.bestCp, cp: facts.cp };
+  return { kind: kind(), loss, best: facts.best, white, before: facts.bestCp, cp: facts.cp, reply: facts.reply,
+    why: isMate(facts.cp) && facts.cp * sign < 0 ? 'mate' : facts.hangs ? 'hangs' : 'position' };
 }
 if (typeof module !== 'undefined') module.exports = { classify, KINDS };

@@ -80,7 +80,7 @@ test('every level plays legal games, and strong beats weak', () => {
 test('player bots: book lines are legal and get played', () => {
   for (const sides of Object.values(Engine.BOOKS)) for (const line of sides.flat()) run(line);
   assert.equal(Engine.handle({ fen: Chess.START, moves: ['e2e4'], kind: 'play', level: 10 }).move, 'c7c6');
-  assert.equal(Engine.LEVELS.length, 14);
+  assert.equal(Engine.LEVELS.length, 17);
 });
 
 const { classify } = require('../js/ratings.js');

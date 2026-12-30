@@ -1,4 +1,3 @@
-{
 const Chess = createChess();
 const { Position, START, LETTERS, name, square } = Chess;
 const $ = id => document.getElementById(id);
@@ -18,35 +17,55 @@ const BOTS = [
   { name: 'Regina', face: 'Q', about: 'Thinks for a third of a second, which is plenty.' },
   { name: 'Rex', face: 'K', about: 'Deep calculation. Expect to be punished for every slip.' },
   { name: 'Gotham bot', face: 'N', tint: '#2f6fa8', about: 'Teaches while it beats you. London and Vienna as White, Caro–Kann as Black. Plays around level 9.',
-    chat: { start: ['Let’s get a lesson out of this one.', 'Develop, castle, then we talk.'], capture: ['And that piece is gone. Was it defended?', 'Always count attackers and defenders.'], lost: ['Good capture. I’m going to need a recap of that.', 'Okay, you saw it. Nice.'], check: ['Checks, captures, attacks. In that order.'], win: ['Go review that one. The lesson is in there.'], lose: ['You beat the teacher. Well played!'], draw: ['A draw. Nobody has to delete anything.'] } },
+    chat: { start: ['Let’s get a lesson out of this one.', 'Develop, castle, then we talk.'], capture: ['And that piece is gone. Was it defended?', 'Always count attackers and defenders.'], lost: ['Good capture. I’m going to need a recap of that.', 'Okay, you saw it. Nice.'], check: ['Checks, captures, attacks. In that order.'], win: ['Go review that one. The lesson is in there.'], lose: ['You beat the teacher. Well played!'], blunder: ['Pause. Before you move, ask what I want to do next.', 'That one goes in the lesson plan, under what not to do.'], brilliant: ['Hold on. That is a seriously good move!', 'I would show that one to a class.'], draw: ['A draw. Nobody has to delete anything.'] } },
   { name: 'Magnus bot', face: 'K', tint: '#8793a0', about: 'Classical openings, the longest think of any bot, and it never agrees to a draw. The toughest opponent here.',
-    chat: { start: ['Any opening is fine.', 'Let’s just play chess.'], capture: ['That helps.', 'A small edge is enough.'], lost: ['Hm. Interesting.', 'I can still play this.'], check: ['Check.'], win: ['The endgame was always coming.'], lose: ['Deserved. Again?'], draw: ['I would have played on.'] } },
+    chat: { start: ['Any opening is fine.', 'Let’s just play chess.'], capture: ['That helps.', 'A small edge is enough.'], lost: ['Hm. Interesting.', 'I can still play this.'], check: ['Check.'], win: ['The endgame was always coming.'], lose: ['Deserved. Again?'], blunder: ['That should be enough.', 'You had better.'], brilliant: ['Very nice.', 'I respect that.'], draw: ['I would have played on.'] } },
   { name: 'Hikaru bot', face: 'Q', tint: '#b3402e', about: 'Moves almost at once. Offbeat b3 openings as White, King’s Indian and Najdorf as Black. Best met with a fast clock.',
-    chat: { start: ['Quick one? Quick one.', 'Let’s go, fast hands.'], capture: ['Takes, takes, and I’m just up here.', 'That one’s free, thank you.'], lost: ['Okay, okay, still fine.', 'Wait, did I just give that away?'], check: ['Check, and the clock’s ticking.'], win: ['Good game. Run it back?'], lose: ['No way. Okay, next game.'], draw: ['Draw. Next!'] } },
+    chat: { start: ['Quick one? Quick one.', 'Let’s go, fast hands.'], capture: ['Takes, takes, and I’m just up here.', 'That one’s free, thank you.'], lost: ['Okay, okay, still fine.', 'Wait, did I just give that away?'], check: ['Check, and the clock’s ticking.'], win: ['Good game. Run it back?'], lose: ['No way. Okay, next game.'], blunder: ['Oh, that’s just losing. Thanks!', 'Too slow, and also a blunder.'], brilliant: ['Wait, that’s actually clean.', 'Okay, you’re cooking.'], draw: ['Draw. Next!'] } },
   { name: 'Jynxzi bot', face: 'R', tint: '#6b4aa3', about: 'Loud, fearless and still learning. Brings the queen out early and takes anything it can. Plays around level 2 or 3.',
-    chat: { start: ['I’ve been practising. You’re in trouble!', 'Queen’s coming out. Stop me!'], capture: ['GIVE ME THAT!', 'Free piece! Is it free? It’s free!'], lost: ['WHAT? Where did that come from?!', 'That was on purpose. Kind of.'], check: ['CHECK! CHECK! CHECK!'], win: ['I’M A CHESS GENIUS!'], lose: ['No! One more. ONE MORE!'], draw: ['A draw?! Who even won?'] } },
+    chat: { start: ['I’ve been practising. You’re in trouble!', 'Queen’s coming out. Stop me!'], capture: ['GIVE ME THAT!', 'Free piece! Is it free? It’s free!'], lost: ['WHAT? Where did that come from?!', 'That was on purpose. Kind of.'], check: ['CHECK! CHECK! CHECK!'], win: ['I’M A CHESS GENIUS!'], lose: ['No! One more. ONE MORE!'], blunder: ['HA! Even I saw that one!', 'You’re playing like ME right now!'], brilliant: ['WHAT IS THAT MOVE?! How?!', 'Are you a grandmaster or something?!'], draw: ['A draw?! Who even won?'] } },
+  { name: 'Hans bot', face: 'N', tint: '#4d7f86', about: 'Confident and combative. Plays main lines and keeps the tension. Close to level 10.',
+    chat: { start: ['Let the chess speak for itself.'], capture: ['Exactly as planned.'], lost: ['Fine. I have plenty left.'], check: ['Check. Your problem now.'], win: ['Told you.'], lose: ['Good game. I’ll be back.'], draw: ['I was pressing the whole time.'], blunder: ['You’ll regret that one.'], brilliant: ['All right, that was strong.'] } },
+  { name: 'Botez bot', face: 'Q', tint: '#c0587e', about: 'Open, tactical games for fun, and the queen is never quite safe. Plays between levels 6 and 7.',
+    chat: { start: ['Coffee, chess, let’s go!', 'No promises about my queen.'], capture: ['Yoink!'], lost: ['It was a gambit. Obviously.'], check: ['Check! Love it.'], win: ['GG! That was fun.'], lose: ['You got me. Rematch?'], draw: ['Friendship wins.'], blunder: ['Oh no. We’ve all been there.'], brilliant: ['Clip that! What a move!'] } },
+  { name: 'Bobby bot', face: 'K', tint: '#a07a3c', about: 'A tribute to Bobby Fischer’s openings: 1. e4 and the Ruy López exchange as White, Najdorf and King’s Indian as Black. About level 10.',
+    chat: { start: ['Best by test: the king’s pawn.'], capture: ['Precise, isn’t it?'], lost: ['A small price.'], check: ['Check.'], win: ['Good moves win games.'], lose: ['You found the best moves. Well done.'], draw: ['Half a point is not enough.'], blunder: ['Not accurate.'], brilliant: ['That is a real move.'] } },
 ];
-const MODES = [['bot', 'Computer'], ['local', 'Two players'], ['analysis', 'Analysis']];
+const MODES = [['bot', 'Computer'], ['ladder', 'Bot ladder'], ['local', 'Two players'], ['analysis', 'Analysis']];
+const VARIANTS = [['', 'Standard'], ['960', 'Chess960'], ['koth', 'King of the Hill'], ['3check', 'Three-check'], ['zh', 'Crazyhouse']];
+const RULES = {
+  960: 'The back rank is shuffled. To castle, move your king onto your own rook.',
+  koth: 'You also win by getting your king to d4, e4, d5 or e5.',
+  '3check': 'You also win by giving check three times.',
+  zh: 'Pieces you capture become yours. Tap one beside your name, then an empty square, to drop it.',
+};
 const SIDES = [['w', 'White'], ['r', 'Random'], ['b', 'Black']];
 const TIMES = [['', 'No clock'], ['1+0', '1 + 0'], ['3+2', '3 + 2'], ['5+0', '5 + 0'], ['10+0', '10 + 0'], ['15+10', '15 + 10'], ['30+0', '30 + 0']];
-const THEMES = [['green', 'Green'], ['walnut', 'Walnut'], ['blue', 'Blue']];
+const THEMES = [['green', 'Green'], ['walnut', 'Walnut'], ['blue', 'Blue'], ['coral', 'Coral'], ['night', 'Night']];
+const SETS = [['classic', 'Classic'], ['wood', 'Wood'], ['flat', 'Flat'], ['letters', 'Letters']];
+const TONES = [['wood', 'Wood'], ['soft', 'Soft'], ['arcade', 'Arcade']];
 
 // ---------- State. `game` and `prefs` are plain JSON and are what gets saved. ----------
-let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, rate: true, sound: true, eval: false, record: {} };
+let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, rate: true, sound: true, eval: false, variant: '', rated: true, coach: false, blind: false, pieces: 'classic', tones: 'wood', record: {} };
 let game, line; // line[i] = the position after i moves: { fen, san, uci, check }
 let live;       // Position at the end of the line
 let view = 0, flipped = false, selected = -1, targets = [], cursor = square('e2');
 let turnStart = 0, token = 0, thinking = false, hintMove = null, arrows = [], evals = {}, tab = 'New';
-let premove = null, epoch = 0; // premove: [from, to]; epoch changes whenever the line is replaced
+let premoves = [], epoch = 0; // premoves: queued [from, to] pairs; epoch changes whenever the line is replaced
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} };
-const state = () => ({ game: { ...game, left: game.left.map((_, c) => remaining(c)) }, prefs, flipped, tab });
+let trainer = null, parked = null; // a running exercise (train.js), and the game it interrupted
+const posAt = fen => new Position(fen, game.variant);
+const freeze = () => ({ ...game, left: game.left.map((_, c) => remaining(c)) });
+const state = () => ({ game: parked || freeze(), prefs, flipped, tab });
 
 function newGame(over = {}) {
   const [base, inc] = prefs.mode === 'analysis' || !prefs.time ? [0, 0] : prefs.time.split('+').map(Number);
+  trainer = parked = null;
+  const climb = prefs.mode === 'ladder' && !over.mode, variant = over.variant ?? (climb ? '' : prefs.variant);
   const side = prefs.side === 'r' ? 'wb'[Math.random() * 2 | 0] : prefs.side;
-  setGame({ mode: prefs.mode, level: prefs.level, human: side, base: base * 60000, inc: inc * 1000, fen: START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: false, rates: [], ...over });
-  flipped = game.mode === 'bot' && game.human === 'b';
+  setGame({ mode: climb ? 'bot' : prefs.mode, level: climb ? LADDER[nextRung()] : prefs.level, ladder: climb, variant, rated: (climb || prefs.mode === 'bot') && !variant && prefs.rated && !prefs.eval && !prefs.coach, human: side, base: base * 60000, inc: inc * 1000, fen: variant === '960' ? Chess.start960(Math.random() * 960 | 0) : START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: false, rates: [], ...over });
+  flipped = !free() && game.human === 'b';
   chat = ''; talk('start'); render(); save(); botTurn();
 }
 // Player bots comment now and then; the words are ours, not the players'.
@@ -58,10 +77,10 @@ function talk(kind) {
 
 function setGame(g) {
   cancelWork();
-  game = g; live = new Position(g.fen); line = [{ fen: g.fen, check: live.inCheck() }];
+  game = g; game.variant ||= ''; live = new Position(g.fen, game.variant); line = [{ fen: g.fen, check: live.inCheck() }];
   for (const u of g.moves) step(u);
   game.rates = (g.rates || []).slice(0, g.moves.length); game.review = g.review === true;
-  epoch++; judge.stop(); judging = false; premove = null;
+  epoch++; judge.stop(); judging = false; $('coach').hidden = true; coaching = false;
   view = line.length - 1; deselect(); arrows = []; hintMove = null; evals = {};
   turnStart = performance.now(); lastFlag = false; $('over').hidden = true; $('promo').hidden = true;
 }
@@ -73,7 +92,9 @@ function step(u) {
 }
 
 const turn = () => live.side;
-const human = c => game.mode !== 'bot' || 'wb'[c] === game.human;
+const free = () => game.mode === 'local' || game.mode === 'analysis'; // one person moves both sides
+const versus = () => game.mode === 'bot' || game.mode === 'online';
+const human = c => free() || 'wb'[c] === game.human;
 const over = () => !!game.result;
 const atEnd = () => view === line.length - 1;
 const clockRuns = () => game.base && !over() && game.moves.length > 0;
@@ -103,11 +124,11 @@ class Brain {
   stop() { this.epoch = (this.epoch || 0) + 1; this.worker?.terminate(); this.worker = null; this.jobs.clear(); }
 }
 const player = new Brain(), analyst = new Brain(), judge = new Brain();
-function cancelWork() { token++; thinking = false; premove = null; evalBusy = false; player.stop(); if (analyst.jobs.size) analyst.stop(); }
-const jobAt = i => ({ fen: line[0].fen, moves: game.moves.slice(0, i) });
+function cancelWork() { token++; thinking = false; premoves = []; evalBusy = false; player.stop(); if (analyst.jobs.size) analyst.stop(); }
+const jobAt = i => ({ fen: line[0].fen, variant: game.variant, moves: game.moves.slice(0, i) });
 
 async function botTurn() {
-  if (over() || human(turn()) || thinking) return;
+  if (game.mode !== 'bot' || over() || human(turn()) || thinking) return;
   thinking = true;
   const mine = token, began = performance.now();
   const ms = game.base ? Math.max(40, Math.min(remaining(turn()) / 30, 1600)) : Infinity;
@@ -124,28 +145,33 @@ function play(u) {
   const c = turn();
   if (clockRuns()) {
     const t = remaining(c);
-    if (t <= 0) return flagFall(c);
+    if (t <= 0 && game.mode !== 'online') return flagFall(c);
     game.left[c] = t + game.inc;
   }
   if (game.mode === 'analysis' && !atEnd()) { game.moves.length = view; const at = view; setGame(game); view = at; }
-  const follow = atEnd(), held = human(c) ? -1 : selected, waiting = premove;
-  premove = null;
+  const follow = atEnd(), held = selected, waiting = premoves;
+  premoves = human(c) ? waiting : [];
   game.moves.push(u); game.clocks.push([...game.left]); game.review = false;
   step(u); turnStart = performance.now(); arrows = []; hintMove = null;
   if (follow || human(c)) view = line.length - 1;
   deselect();
-  const last = line.at(-1), end = game.mode === 'analysis' ? null : live.outcome();
+  const last = line.at(-1), end = game.mode === 'bot' || game.mode === 'local' ? live.outcome() : null; // the server ends online games
   sound(last.check ? 'check' : last.capture ? 'capture' : 'move');
   if (!human(c) && last.check) talk('check'); else if (last.capture && !end) talk(human(c) ? 'lost' : 'capture');
   if (tab === 'New') show('Game');
   if (end) finish(end); else {
     render(); save();
     // The computer has replied: play the premove if it is legal now, or keep hold of a piece picked up meanwhile.
-    const ready = waiting && live.legal().filter(m => Chess.from(m) === waiting[0] && Chess.to(m) === waiting[1]);
+    const next = !human(c) && waiting[0], ready = next && live.legal().filter(m => Chess.from(m) === next[0] && Chess.to(m) === next[1]);
     if (ready?.length) {
       const mine = token, n = line.length;
-      setTimeout(() => { if (mine === token && n === line.length && !over()) play(Chess.uci(ready[0])); }, 120); // queen first
-    } else if (held >= 0 && atEnd() && own(held)) { select(held); render(); }
+      premoves = waiting;
+      setTimeout(() => {
+        if (mine !== token || n !== line.length || over() || premoves !== waiting) return;
+        premoves = waiting.slice(1); commit(Chess.uci(ready[0])); // queen first
+      }, 120);
+    }
+    if (held >= 0 && atEnd() && own(held)) { select(held); render(); }
     botTurn();
   }
   rateMoves();
@@ -154,22 +180,24 @@ function play(u) {
 function finish(result) {
   game.left = game.left.map((_, c) => Math.max(0, remaining(c)));
   cancelWork(); game.result = result; view = line.length - 1; deselect();
-  if (game.mode === 'bot') {
-    const r = prefs.record[game.level] ||= [0, 0, 0];
+  let extra = '';
+  if (versus() && result.score !== '*') {
     const how = result.score === '1/2-1/2' ? 1 : (result.score === '1-0') === (game.human === 'w') ? 0 : 2;
     talk(['lose', 'draw', 'win'][how]);
-    r[how]++;
+    extra = recordGame(how);
   }
   setTimeout(() => sound('end'), 250);
   render(); save(); rateMoves();
-  $('overTitle').textContent = headline(); $('overText').textContent = reason();
+  $('overTitle').textContent = headline(); $('overText').textContent = [reason(), extra].filter(Boolean).join('. ');
   $('overReview').hidden = game.moves.length < 2;
   $('over').hidden = false;
 }
+const rival = () => game.mode === 'bot' ? BOTS[game.level].name : game.names?.[game.human === 'w' ? 1 : 0] || 'Opponent';
 const headline = () => {
   const s = game.result.score;
+  if (s === '*') return 'Game cancelled';
   if (s === '1/2-1/2') return 'Draw';
-  if (game.mode === 'bot') return (s === '1-0') === (game.human === 'w') ? 'You won' : `${BOTS[game.level].name} won`;
+  if (versus()) return (s === '1-0') === (game.human === 'w') ? 'You won' : `${rival()} won`;
   return s === '1-0' ? 'White won' : 'Black won';
 };
 const reason = () => 'By ' + game.result.reason;
@@ -183,7 +211,8 @@ function flagFall(c) {
 }
 
 function takeBack() {
-  if (over() || !game.moves.length) return;
+  if (over() || !game.moves.length || game.mode === 'online' || trainer) return;
+  unrate();
   // Against the computer, go back to the player's own previous turn.
   const n = game.mode !== 'bot' ? 1 : human(turn()) ? 2 : 1;
   if (game.moves.length < n) return;
@@ -193,9 +222,9 @@ function takeBack() {
 }
 
 // ---------- Moving pieces by hand ----------
-const canMove = () => $('promo').hidden && !over() && (game.mode === 'analysis' || atEnd());
-// While the computer thinks, the player can queue one move.
-const premoving = () => game.mode === 'bot' && !over() && atEnd() && !human(turn());
+const canMove = () => $('promo').hidden && !over() && !coaching && (game.mode === 'analysis' || (atEnd() && (human(turn()) || versus())));
+// While the opponent thinks, the player can queue moves.
+const premoving = () => versus() && !over() && atEnd() && !human(turn());
 const mover = () => premoving() ? turn() ^ 1 : shown.side;
 let shown; // Position on the board, which may be an earlier one
 function deselect() { selected = -1; targets = []; }
@@ -219,9 +248,9 @@ function reach(s) {
 function tryMove(t) {
   const options = targets.filter(m => Chess.to(m) === t);
   if (!options.length) return false;
-  if (premoving()) { premove = [selected, t]; deselect(); render(); return true; }
+  if (premoving()) { premoves.push([selected, t]); deselect(); render(); return true; }
   if (options.length > 1) { choosePromotion(options); return true; }
-  play(Chess.uci(options[0])); return true;
+  propose(Chess.uci(options[0])); return true;
 }
 function choosePromotion(options) {
   const box = $('promo'), t = Chess.to(options[0]), [x, y] = place(t), c = shown.side;
@@ -231,17 +260,46 @@ function choosePromotion(options) {
   box.hidden = false;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    box.hidden = true; play(Chess.uci(options.find(m => Chess.promo(m) === +b.dataset.p)));
+    box.hidden = true; propose(Chess.uci(options.find(m => Chess.promo(m) === +b.dataset.p)));
   };
   box.firstChild.focus({ focusVisible: false });
 }
 const closePromo = () => { if (!$('promo').hidden) { $('promo').hidden = true; deselect(); render(); return true; } };
 
+// A move chosen by hand. Exercises judge it themselves; the coach may question it first.
+function propose(u) {
+  deselect();
+  if (trainer) { render(); return trainer.move(u); }
+  if (prefs.coach && (game.mode === 'bot' || game.mode === 'local')) return consult(u);
+  commit(u);
+}
+function commit(u) { const id = game.mode === 'online' && game.id; play(u); if (id) sendMove(id, u); }
+
+let coaching = false;
+async function consult(u) {
+  const mine = token, n = line.length, i = n - 1;
+  coaching = true; render();
+  const facts = await analyst.ask({ kind: 'rate', move: u, ms: 150, ...jobAt(i) });
+  if (mine !== token || n !== line.length) return;
+  coaching = false;
+  const r = classify(facts, { white: !turn() });
+  if (!['mistake', 'blunder', 'miss'].includes(r.kind)) return commit(u);
+  arrows = [[Chess.from(live.find(u)) & 0x88 ? Chess.to(live.find(u)) : Chess.from(live.find(u)), Chess.to(live.find(u))]];
+  $('coachText').innerHTML = `<b>Wait. ${live.san(live.find(u))} ${explain(r)}</b>`;
+  $('coach').hidden = false; coaching = true; render();
+  $('coachGo').onclick = () => { $('coach').hidden = true; coaching = false; if (mine === token && !over()) commit(u); };
+  $('coachBack').onclick = () => { $('coach').hidden = true; coaching = false; arrows = []; render(); };
+}
+// Why a rated move was bad, in a few words.
+const explain = r => r.kind === 'miss' && r.why === 'position' ? 'lets a big chance go.'
+  : r.why === 'mate' ? `lets your opponent force checkmate${r.reply ? `, starting with ${r.reply}` : ''}.`
+  : r.why === 'hangs' ? `leaves a piece to be taken${r.reply ? `. Look at ${r.reply}` : ''}.`
+  : `gives your opponent a much better position${r.reply ? ` after ${r.reply}` : ''}.`;
+
 function activate(s) { // a tap, or Enter on a focused square
   if (!canMove()) return;
-  premove = null;
   if (selected >= 0 && tryMove(s)) return;
-  if (s !== selected && own(s)) select(s); else deselect();
+  if (s !== selected && own(s)) select(s); else { if (selected < 0) premoves = []; deselect(); }
   render();
 }
 
@@ -256,11 +314,10 @@ const board = $('squares');
 board.addEventListener('pointerdown', e => {
   const s = at(e);
   if (closePromo()) return;
-  if (e.button === 2) { if (premove) { premove = null; render(); } else arrowFrom = s; return; }
+  if (e.button === 2) { if (premoves.length) { premoves = []; render(); } else arrowFrom = s; return; }
   if (e.button || s < 0) return;
   if (arrows.length) { arrows = []; drawArrows(); }
   if (!canMove()) return;
-  premove = null;
   if (own(s) && !(selected >= 0 && targets.some(m => Chess.to(m) === s))) {
     drag = { s, again: selected === s, id: e.pointerId, x: e.clientX, y: e.clientY, el: men.get(s)?.el };
     select(s); render();
@@ -308,12 +365,18 @@ board.addEventListener('keydown', e => {
 });
 
 // ---------- Drawing ----------
+const ends = u => u[1] === '@' ? [square(u.slice(2)), square(u.slice(2))] : [square(u), square(u.slice(2))];
 const WORDS = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
 const men = new Map(); // square -> { code, el }
 
 function drawBoard() {
-  const cur = line[view], last = cur.uci && [square(cur.uci), square(cur.uci.slice(2))];
-  shown = new Position(cur.fen);
+  const cur = line[view], last = cur.uci && ends(cur.uci);
+  shown = posAt(cur.fen);
+  for (const [f, t] of premoves) { // show the board as it will be after the queued moves
+    const b = shown.board, p = b[f], type = p & 7;
+    if (type === 6 && Math.abs(t - f) === 2) { const rf = t > f ? t + 1 : t - 2; b[t > f ? t - 1 : t + 1] = b[rf]; b[rf] = 0; }
+    b[f] = 0; b[t] = type === 1 && (t >> 4) % 7 === 0 ? p + 4 : p;
+  }
   const checked = cur.check ? shown.kings[shown.side] : -1, mayMove = canMove();
   if (!board.children.length || board.dataset.flip !== String(flipped)) {
     board.dataset.flip = flipped;
@@ -326,7 +389,7 @@ function drawBoard() {
   }
   for (const b of board.children) {
     const s = +b.dataset.s, p = shown.board[s], dot = targets.some(m => Chess.to(m) === s);
-    b.className = [((s >> 4) + s) & 1 ? '' : 'dk', s === checked ? 'check' : s === selected ? 'sel' : premove?.includes(s) ? 'pre' : last?.includes(s) ? 'last' : '',
+    b.className = [((s >> 4) + s) & 1 ? '' : 'dk', s === checked ? 'check' : s === selected ? 'sel' : premoves.some(p => p.includes(s)) ? 'pre' : last?.includes(s) ? 'last' : '',
       dot && prefs.dots ? (p ? 'dot cap' : 'dot') : '', mayMove && own(s) ? 'mine' : ''].join(' ');
     b.tabIndex = s === cursor ? 0 : -1;
     b.setAttribute('aria-label', name(s) + (p ? `, ${p >> 3 ? 'black' : 'white'} ${WORDS[p & 7]}` : '') + (s === selected ? ', selected' : dot ? ', legal move' : ''));
@@ -355,7 +418,7 @@ function drawBoard() {
 
 function drawArrows() {
   const list = arrows.map(a => [...a, '#e08a1e']);
-  const add = (u, colour) => u && list.push([square(u), square(u.slice(2)), colour]);
+  const add = (u, colour) => u && list.push([...ends(u), colour]);
   if (hintMove && atEnd()) add(hintMove, '#1d6fb8');
   if (reviewed() && view) { const r = game.rates[view - 1]; if (r?.best && r.best !== line[view].uci) add(r.best, '#1d8a4e'); }
   $('arrows').innerHTML = list.map(([a, b, c]) => {
@@ -373,21 +436,32 @@ const time = ms => {
   return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
 };
 function drawPlayers() {
-  const count = [0, 0].map(() => Array(7).fill(0));
-  for (const p of shown.board) if (p) count[p >> 3][p & 7]++;
+  const real = posAt(line[view].fen), count = [0, 0].map(() => Array(7).fill(0));
+  for (const p of real.board) if (p) count[p >> 3][p & 7]++;
   const worth = [0, 1, 3, 3, 5, 9, 0], total = count.map(a => a.reduce((n, v, i) => n + v * worth[i], 0));
   for (const id of ['top', 'bottom']) {
     const c = (id === 'top') === flipped ? 0 : 1, bot = !human(c);
-    let who = c ? 'Black' : 'White', tint = '', face = c ? 'p' : 'P';
-    if (game.mode === 'bot') { who = bot ? BOTS[game.level].name : 'You'; if (bot) { tint = BOTS[game.level].tint; face = BOTS[game.level].face; if (c) face = face.toLowerCase(); } }
-    else if (game.names) who = game.names[c];
+    let who = game.names?.[c] || (c ? 'Black' : 'White'), tint = '', face = c ? 'p' : 'P';
+    if (game.mode === 'bot') { who = bot ? `${BOTS[game.level].name} (${BOT_ELO[game.level]})` : `You (${club.rating.value})`; if (bot) { tint = BOTS[game.level].tint; face = BOTS[game.level].face; if (c) face = face.toLowerCase(); } }
     // Net gains: what this side has captured beyond even trades.
     const net = [1, 2, 3, 4, 5].flatMap(t => Array(Math.max(0, count[c][t] - count[c ^ 1][t])).fill(LETTERS[t + (c ^ 1) * 8]));
     const lead = total[c] - total[c ^ 1];
-    $(id).innerHTML = `<div class="face"${tint ? ` style="background:${tint}"` : ''}>${pieceSvg(face)}</div><div class="who"><b>${esc(who)}</b><div class="taken">${net.map(pieceSvg).join('')}${lead > 0 ? `<span>+${lead}</span>` : ''}</div></div>${game.base ? `<div class="clock" data-c="${c}" role="timer"></div>` : ''}`;
+    $(id).innerHTML = `<div class="face"${tint ? ` style="background:${tint}"` : ''}>${pieceSvg(face)}</div><div class="who"><b>${esc(who)}</b><div class="taken">${game.variant === 'zh' ? pocket(real, c) : ''}${game.variant === '3check' ? `Checks ${real.checks[c]} of 3 ` : ''}${game.variant === 'zh' ? '' : net.map(pieceSvg).join('')}${lead > 0 ? `<span>+${lead}</span>` : ''}</div></div>${game.base ? `<div class="clock" data-c="${c}" role="timer"></div>` : ''}`;
   }
   drawClocks();
 }
+const pocket = (p, c) => [1, 2, 3, 4, 5].map(t => p.pocket[c][t] ? `<button type="button" class="drop" data-c="${c}" data-t="${t}" aria-pressed="${selected === 8 + t && turn() === c}" aria-label="Drop a ${WORDS[t]}, ${p.pocket[c][t]} held">${pieceSvg(LETTERS[t + c * 8])}${p.pocket[c][t]}</button>` : '').join('');
+let carrying = false;
+for (const id of ['top', 'bottom']) {
+  const pick = e => {
+    const b = e.target.closest('.drop');
+    if (!b || !canMove() || premoving() || +b.dataset.c !== shown.side) return false;
+    select(8 + +b.dataset.t); render(); return true;
+  };
+  $(id).addEventListener('pointerdown', e => { carrying = pick(e); });
+  $(id).addEventListener('click', e => { if (!e.detail) pick(e); });
+}
+addEventListener('pointerup', e => { if (carrying) { carrying = false; const s = at(e); if (s >= 0) activate(s); } });
 function drawClocks() {
   for (const el of document.querySelectorAll('.clock')) {
     const c = +el.dataset.c, on = !over() && turn() === c;
@@ -400,15 +474,15 @@ function drawClocks() {
 setInterval(() => {
   if (!clockRuns()) return;
   const t = remaining(turn());
-  if (t <= 0) return flagFall(turn());
+  if (t <= 0 && game.mode !== 'online') return flagFall(turn());
   if (t < 10000 && !lastFlag && human(turn())) { lastFlag = true; sound('check'); }
   drawClocks();
 }, 100);
 
 function drawMoves() {
-  const first = new Position(line[0].fen), off = first.side, rows = [];
+  const first = posAt(line[0].fen), off = first.side, rows = [];
   for (let i = 1; i < line.length; i++) {
-    const n = i - 1 + off, r = n >> 1, kind = (prefs.rate || reviewed()) && game.rates[i - 1]?.kind;
+    const n = i - 1 + off, r = n >> 1, kind = (rating() || reviewed()) && game.rates[i - 1]?.kind;
     (rows[r] ||= ['', ''])[n & 1] = `<button type="button" data-i="${i}"${i === view ? ' aria-current="true"' : ''}>${line[i].san}${kind ? badge(kind) : ''}</button>`;
   }
   if (off && rows[0]) rows[0][0] = '<span>…</span>';
@@ -423,27 +497,29 @@ function drawMoves() {
 }
 
 function statusText() {
-  if (over()) return `${headline()} by ${game.result.reason}`;
+  if (trainer) return 'Training. See the Train tab';
+  if (over()) return game.result.score === '*' ? headline() : `${headline()} by ${game.result.reason}`;
   const mated = live.outcome();
   if (game.mode === 'analysis') return mated && atEnd() ? mated.reason[0].toUpperCase() + mated.reason.slice(1) : `${shown.side ? 'Black' : 'White'} to move`;
   if (!atEnd()) return 'Looking back. Go to the latest move to play on';
-  const who = game.mode === 'local' ? `${turn() ? 'Black' : 'White'} to move` : human(turn()) ? 'Your move' : `${BOTS[game.level].name} is thinking`;
+  const who = game.mode === 'local' ? `${turn() ? 'Black' : 'White'} to move` : human(turn()) ? 'Your move' : `${rival()} is thinking`;
   return line.at(-1).check ? `Check. ${who}` : who;
 }
 
 function render() {
   drawBoard(); drawPlayers(); drawMoves();
+  $('pieces').classList.toggle('blind', prefs.blind && !over());
   $('chat').hidden = !chat || game.mode !== 'bot'; if ($('chat').textContent !== chat) $('chat').textContent = chat;
   const status = statusText();
   if ($('status').textContent !== status) $('status').textContent = status;
-  $('opening').textContent = note || (line[0].fen === START ? openingName(line.slice(1, view + 1).map(p => p.san)) : 'From a set position');
-  const playing = !over() && game.mode !== 'analysis', n = game.moves.length;
-  $('hint').hidden = !playing; $('hint').disabled = !human(turn()) || !atEnd();
-  $('undo').hidden = over(); $('undo').disabled = !n || (game.mode === 'bot' && human(turn()) && n < 2);
+  $('opening').textContent = note || (game.variant ? VARIANTS.find(v => v[0] === game.variant)[1] : line[0].fen === START ? openingName(line.slice(1, view + 1).map(p => p.san)) : 'From a set position');
+  const playing = !over() && game.mode !== 'analysis' && !trainer, n = game.moves.length;
+  $('hint').hidden = !playing || game.mode === 'online'; $('hint').disabled = !human(turn()) || !atEnd();
+  $('undo').hidden = over() || !!trainer || game.mode === 'online'; $('undo').disabled = !n || (game.mode === 'bot' && human(turn()) && n < 2);
   $('draw').hidden = $('resign').hidden = !playing; $('draw').disabled = !n || !human(turn());
   if (armed && !playing) disarm();
-  $('reviewBtn').hidden = playing || game.review || n < 2;
-  $('again').hidden = playing;
+  $('reviewBtn').hidden = playing || !!trainer || game.review || n < 2;
+  $('again').hidden = playing || game.mode === 'online';
   $('again').textContent = game.mode === 'analysis' ? 'Clear board' : 'Play again';
   $('first').disabled = $('prev').disabled = !view;
   $('next').disabled = $('last').disabled = atEnd();
@@ -451,7 +527,7 @@ function render() {
 }
 
 // ---------- Evaluation ----------
-const showEval = () => game.mode === 'analysis' || (over() ? game.review : prefs.eval);
+const showEval = () => !trainer && (game.mode !== 'online' || over()) && (game.mode === 'analysis' || (over() ? game.review : prefs.eval));
 const scoreText = cp => Math.abs(cp) > MATE - 200 ? (cp > 0 ? '' : '−') + 'M' + Math.ceil((MATE - Math.abs(cp)) / 2) : (cp > 0 ? '+' : cp < 0 ? '−' : '') + (Math.abs(cp) / 100).toFixed(1);
 let evalBusy = false;
 async function drawEval() {
@@ -477,7 +553,7 @@ async function drawEval() {
   evalBusy = false; evals[key] = ans; drawEval();
 }
 function sanLine(i, pv) {
-  const p = new Position(line[i].fen);
+  const p = posAt(line[i].fen);
   return pv.map((u, k) => {
     const m = p.find(u); if (!m) return '';
     const text = (p.side ? (k ? '' : p.full + '… ') : p.full + '. ') + p.san(m);
@@ -487,9 +563,11 @@ function sanLine(i, pv) {
 
 // ---------- Move ratings and review ----------
 // Rates moves in the background, the one on the board first. game.rates[i] belongs to move i.
+// No engine help while an online game or an exercise is running.
+const rating = () => prefs.rate && !trainer && (game.mode !== 'online' || over());
 let judging = false;
 async function rateMoves() {
-  if (judging || !(prefs.rate || game.review)) return;
+  if (judging || !(rating() || game.review)) return;
   const todo = i => i >= 0 && i < game.moves.length && !game.rates[i], n = game.moves.length;
   const i = [view - 1, view - 2, n - 1, n - 2].find(todo) ?? game.moves.findIndex((_, k) => todo(k));
   if (i < 0) return;
@@ -498,8 +576,9 @@ async function rateMoves() {
   if (mine !== epoch) return;
   judging = false;
   const white = !((i + (line[0].fen.split(' ')[1] === 'b')) & 1);
-  const book = line[0].fen === START && i < 24 && inBook(line.slice(1, i + 2).map(p => p.san));
+  const book = line[0].fen === START && !game.variant && i < 24 && inBook(line.slice(1, i + 2).map(p => p.san));
   game.rates[i] = classify(facts, { white, book, previous: game.rates[i - 1] });
+  moveRated(i);
   render(); save(); rateMoves();
 }
 const rated = () => game.moves.filter((_, i) => game.rates[i]).length;
@@ -508,8 +587,10 @@ function review() {
   $('over').hidden = true; game.review = true; view = Math.min(1, line.length - 1);
   show('Game'); render(); save(); rateMoves();
 }
+// Where the piece moved by move i now stands. A Chess960 king castles onto its rook's square on paper only.
+const landing = i => game.variant === '960' && line[i + 1].san.startsWith('O') ? name(posAt(line[i + 1].fen).kings[i & 1 ^ (line[0].fen.split(' ')[1] === 'b')]) : line[i + 1].uci.slice(2, 4);
 function drawVerdict() {
-  const box = $('verdict'), on = (prefs.rate || reviewed()) && view > 0;
+  const box = $('verdict'), on = (rating() || reviewed()) && view > 0;
   box.hidden = !on;
   const rows = [], marks = [];
   if (on) for (const i of [view - 1, view - 2]) {
@@ -517,16 +598,17 @@ function drawVerdict() {
     const r = game.rates[i], v = line[i + 1].san;
     if (!r) { if (i === view - 1) rows.push(`<p><span>Rating ${v}…</span></p>`); continue; }
     let more = '';
-    if (r.best !== line[i + 1].uci && r.loss >= 5 && r.kind !== 'book') { const p = new Position(line[i].fen); more = ` Better was <b>${p.san(p.find(r.best))}</b>.`; }
+    if (r.best !== line[i + 1].uci && r.loss >= 5 && r.kind !== 'book') { const p = posAt(line[i].fen); more = ` Better was <b>${p.san(p.find(r.best))}</b>.`; }
     rows.push(`<p>${badge(r.kind)}<span><b>${v}</b> ${KINDS[r.kind].say}${more}</span></p>`);
     // Badge the piece that moved, unless the next move landed on the same square.
-    const t = line[i + 1].uci.slice(2, 4);
-    if (i === view - 1 || line[view].uci.slice(2, 4) !== t) { const [x, y] = place(square(t)); marks.push(`<i style="left:${x * 12.5 + 8.3}%;top:${y * 12.5}%">${badge(r.kind)}</i>`); }
+    const t = landing(i);
+    if (i === view - 1 || landing(view - 1) !== t) { const [x, y] = place(square(t)); marks.push(`<i style="left:${x * 12.5 + 8.3}%;top:${y * 12.5}%">${badge(r.kind)}</i>`); }
   }
   const html = rows.join('');
   if (box._html !== html) box.innerHTML = box._html = html;
   $('badges').innerHTML = marks.join('');
 }
+const accuracy = moves => moves.length ? moves.reduce((s, m) => s + Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * m.loss) - 3.1669)), 0) / moves.length : 100;
 function drawReview() {
   const box = $('review'), n = game.moves.length;
   box.hidden = !game.review || !n;
@@ -538,7 +620,7 @@ function drawReview() {
   const r = game.rates;
   const card = white => {
     const mine = r.filter(m => m.white === white);
-    const acc = mine.length ? mine.reduce((s, m) => s + Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * m.loss) - 3.1669)), 0) / mine.length : 100;
+    const acc = accuracy(mine);
     const counts = Object.keys(KINDS).map(k => [k, mine.filter(m => m.kind === k).length]).filter(c => c[1]);
     return `<div class="${white ? 'w' : 'b'}">${white ? 'White' : 'Black'} accuracy<b>${acc.toFixed(1)}%</b><p>${counts.map(([k, c]) => `<span title="${k}">${badge(k)}${c}</span>`).join('')}</p></div>`;
   };
@@ -556,10 +638,12 @@ function sound(kind) {
   if (!prefs.sound || !navigator.userActivation?.hasBeenActive) return;
   try {
     audio ||= new AudioContext(); audio.resume();
+    const tone = { wood: ['triangle', 1, 1, 1], soft: ['sine', .7, 1.8, .7], arcade: ['square', 1.8, .8, .22] }[prefs.tones] || ['triangle', 1, 1, 1];
     const knock = (at, pitch, len, gain) => {
+      pitch *= tone[1]; len *= tone[2];
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
-      o.type = 'triangle'; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch / 2, t + len);
-      g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.type = tone[0]; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch / 2, t + len);
+      g.gain.setValueAtTime(gain * tone[3], t); g.gain.exponentialRampToValueAtTime(.001, t + len);
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
     };
     if (kind === 'move') knock(0, 320, .07, .35);
@@ -572,20 +656,23 @@ function sound(kind) {
 // ---------- Panel ----------
 let note = '', noteTimer;
 const tell = text => { note = text; clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = ''; render(); }, 4000); render(); };
+const TABS = ['New', 'Game', 'Train', 'You', 'Online', 'More'];
+const onShow = {}; // redraws a tab when it opens
 function show(t) {
+  if (!TABS.includes(t)) t = 'New';
   tab = t;
-  for (const n of ['New', 'Game', 'More']) {
+  for (const n of TABS) {
     $('pane' + n).hidden = n !== t;
     $('tab' + n).setAttribute('aria-selected', n === t); $('tab' + n).tabIndex = n === t ? 0 : -1;
   }
-  if (t === 'More') drawRecord();
+  onShow[t]?.();
   if (t === 'Game' && game) { $('moves')._html = ''; drawMoves(); }
 }
-['New', 'Game', 'More'].forEach((n, i, all) => {
+TABS.forEach((n, i, all) => {
   $('tab' + n).onclick = () => { show(n); save(); };
   $('tab' + n).onkeydown = e => {
-    const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (!d) return;
-    e.stopPropagation(); const to = all[(i + d) % 3]; show(to); $('tab' + to).focus();
+    const d = { ArrowRight: 1, ArrowLeft: 5 }[e.key]; if (!d) return;
+    e.stopPropagation(); const to = all[(i + d) % 6]; show(to); $('tab' + to).focus();
   };
 });
 const radios = (id, key, list, change) => {
@@ -593,48 +680,58 @@ const radios = (id, key, list, change) => {
   $(id).onchange = e => { prefs[key] = key === 'level' ? +e.target.value : e.target.value; change?.(); save(); };
 };
 function setup() {
-  $('botField').hidden = $('sideField').hidden = prefs.mode !== 'bot';
+  const climb = prefs.mode === 'ladder', bot = prefs.mode === 'bot';
+  $('botField').hidden = !bot; $('ladderField').hidden = !climb; $('variantField').hidden = climb;
+  $('sideField').hidden = $('ratedField').hidden = !bot && !climb;
+  $('rules').textContent = RULES[prefs.variant] || '';
+  $('setRated').disabled = !climb && !!prefs.variant;
+  $('ratedNote').textContent = prefs.variant && !climb ? 'Variants are always casual.' : prefs.eval || prefs.coach ? 'Casual while the coach or the evaluation bar is on.' : 'Taking back a move or asking for a hint makes the game casual.';
+  if (climb) drawLadder();
   $('timeField').hidden = prefs.mode === 'analysis';
   for (const el of document.querySelectorAll('#bots input,#stars input')) el.checked = +el.value === prefs.level;
-  $('botAbout').innerHTML = `<b>${BOTS[prefs.level].name}</b>${prefs.level < LEVELS ? `, level ${prefs.level + 1}` : ''}. ${BOTS[prefs.level].about}`;
-  $('start').textContent = prefs.mode === 'analysis' ? 'Open board' : prefs.mode === 'bot' ? `Play ${BOTS[prefs.level].name}` : 'Play';
+  $('botAbout').innerHTML = `<b>${BOTS[prefs.level].name}</b>${prefs.level < LEVELS ? `, level ${prefs.level + 1}` : ''}, rated about ${BOT_ELO[prefs.level]}. ${BOTS[prefs.level].about}`;
+  $('start').textContent = climb ? `Challenge ${BOTS[LADDER[nextRung()]].name}` : prefs.mode === 'analysis' ? 'Open board' : prefs.mode === 'bot' ? `Play ${BOTS[prefs.level].name}` : 'Play';
 }
 function controls() {
-  radios('modes', 'mode', MODES, setup); radios('sides', 'side', SIDES); radios('times', 'time', TIMES);
+  radios('modes', 'mode', MODES, setup); radios('variants', 'variant', VARIANTS, setup); radios('sides', 'side', SIDES); radios('times', 'time', TIMES);
   const card = (b, i) => [i, `<i${b.tint ? ` style="background:${b.tint}"` : ''}>${pieceSvg(b.face)}</i>${i < LEVELS ? `<span class="sr">${b.name}, level </span>${i + 1}` : b.name.replace(' bot', '')}`];
   const cards = BOTS.map(card);
   radios('bots', 'level', cards.slice(0, LEVELS), setup); radios('stars', 'level', cards.slice(LEVELS), setup);
-  const paint = () => { document.documentElement.dataset.board = prefs.board; };
+  const paint = () => {
+    document.documentElement.dataset.board = prefs.board; document.documentElement.dataset.set = prefs.pieces;
+    pieceStyle = prefs.pieces;
+    if (!game) return;
+    for (const [, m] of men) m.el.remove();
+    men.clear(); render();
+  };
+  radios('sets', 'pieces', SETS, paint); radios('tones', 'tones', TONES, () => sound('capture'));
   radios('themes', 'board', THEMES, paint); paint(); setup();
-  for (const [id, key] of [['setDots', 'dots'], ['setRate', 'rate'], ['setSound', 'sound'], ['setEval', 'eval']]) {
-    $(id).checked = prefs[key]; $(id).onchange = e => { prefs[key] = e.target.checked; render(); save(); rateMoves(); };
+  for (const [id, key] of [['setDots', 'dots'], ['setRate', 'rate'], ['setSound', 'sound'], ['setEval', 'eval'], ['setCoach', 'coach'], ['setBlind', 'blind'], ['setRated', 'rated']]) {
+    $(id).checked = prefs[key]; $(id).onchange = e => { prefs[key] = e.target.checked; if ((key === 'eval' || key === 'coach') && prefs[key]) unrate(); setup(); render(); save(); rateMoves(); };
   }
 }
-function drawRecord() {
-  const rows = BOTS.flatMap((b, i) => prefs.record[i] ? [`<div><span>${b.name}</span><span>${prefs.record[i][0]} won, ${prefs.record[i][1]} drawn, ${prefs.record[i][2]} lost</span></div>`] : []);
-  $('record').innerHTML = rows.join('') || 'No finished games yet. Results against each opponent are kept in this browser.';
-}
-
 const go = i => { closePromo(); view = Math.max(0, Math.min(line.length - 1, i)); deselect(); $('over').hidden = true; render(); rateMoves(); };
 $('first').onclick = () => go(0); $('prev').onclick = () => go(view - 1);
 $('next').onclick = () => go(view + 1); $('last').onclick = () => go(line.length);
 $('flip').onclick = () => { closePromo(); flipped = !flipped; render(); save(); };
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!closePromo()) { $('over').hidden = true; premove = null; deselect(); render(); } return; }
+  if (e.key === 'Escape') { if (!closePromo()) { $('over').hidden = true; premoves = []; deselect(); render(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const i = { ArrowLeft: view - 1, ArrowRight: view + 1, Home: 0, End: line.length }[e.key];
   if (i !== undefined) { e.preventDefault(); go(i); } else if (e.key === 'f') $('flip').click();
 });
 // A plain click: form submission is blocked in sandboxed previews.
-$('start').onclick = () => { newGame(); show('Game'); save(); document.querySelector('.stage').scrollIntoView({ block: 'nearest' }); };
+$('start').onclick = () => { if (!mayLeave($('start'))) return; newGame(); show('Game'); save(); document.querySelector('.stage').scrollIntoView({ block: 'nearest' }); };
 $('undo').onclick = takeBack;
 $('hint').onclick = async () => {
+  unrate();
   const mine = token, n = line.length; $('hint').disabled = true;
   const { move } = await analyst.ask({ kind: 'think', ms: 600, ...jobAt(n - 1) });
   if (mine === token && n === line.length && !over()) { hintMove = move; render(); }
 };
 $('draw').onclick = async () => {
+  if (game.mode === 'online') return act('draw');
   if (game.mode === 'local') return finish({ score: '1/2-1/2', reason: 'agreement' });
   if (BOTS[game.level].name === 'Magnus bot') return tell('Magnus bot wants to play on');
   const mine = token, n = line.length; $('draw').disabled = true;
@@ -650,24 +747,27 @@ const disarm = () => { clearTimeout(armed); armed = 0; $('resign').textContent =
 $('resign').onclick = () => { // the second press within three seconds confirms
   if (!armed) { armed = setTimeout(disarm, 3000); $('resign').textContent = 'Confirm resign'; $('resign').classList.add('main'); return; }
   disarm();
+  if (game.mode === 'online') return act('resign');
   const loser = game.mode === 'bot' ? game.human : 'wb'[turn()];
   finish({ score: loser === 'w' ? '0-1' : '1-0', reason: 'resignation' });
 };
 $('overReview').onclick = $('reviewBtn').onclick = review;
 $('overClose').onclick = () => { $('over').hidden = true; };
 $('overAgain').onclick = $('again').onclick = () => {
-  const { mode, level, human, base, inc } = game;
-  newGame({ mode, level, human, base, inc, left: [base, base] }); show('Game'); save();
+  const { mode, level, human, base, inc, variant } = game;
+  if (game.ladder) { prefs.mode = 'ladder'; controls(); return show('New'); }
+  newGame({ mode, level, human, base, inc, variant, rated: mode === 'bot' && !variant && prefs.rated && !prefs.eval && !prefs.coach, left: [base, base] }); show('Game'); save();
 };
 
 // ---------- PGN and FEN ----------
 function toPgn() {
-  const names = [0, 1].map(c => game.mode === 'bot' ? (human(c) ? 'You' : BOTS[game.level].name + ' (computer)') : game.names?.[c] || (c ? 'Black' : 'White'));
+  const names = [0, 1].map(c =>  game.mode === 'bot' ? (human(c) ? 'You' : BOTS[game.level].name + ' (computer)') : game.names?.[c] || (c ? 'Black' : 'White'));
   const d = new Date(), date = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('.');
   const score = game.result?.score || '*', tags = { Event: 'Club chess', Site: '?', Date: game.date || date, Round: '?', White: names[0], Black: names[1], Result: score };
   if (game.base) tags.TimeControl = `${game.base / 1000}+${game.inc / 1000}`;
+  if (game.variant) tags.Variant = VARIANTS.find(v => v[0] === game.variant)[1];
   if (line[0].fen !== START) { tags.SetUp = '1'; tags.FEN = line[0].fen; }
-  const p = new Position(line[0].fen);
+  const p = posAt(line[0].fen);
   let n = p.full, side = p.side;
   const text = game.moves.map((_, i) => { const s = (side ? (i ? '' : n + '... ') : n + '. ') + line[i + 1].san; n += side; side ^= 1; return s; });
   const body = [...text, score].join(' ').replace(/(.{1,79})(\s|$)/g, '$1\n');
@@ -685,28 +785,10 @@ $('load').onclick = () => {
   if (!text) { $('pgnNote').textContent = 'Paste a PGN or FEN first'; return; }
   try {
     const isFen = /^[rnbqkp1-8]+(\/[rnbqkp1-8]+){7}/i.test(text);
-    const { fen, tags, moves } = isFen ? { fen: new Position(text).fen(), tags: {}, moves: [] } : Chess.parsePgn(text);
+    if (!mayLeave($('load'))) return;
+    const { fen, tags, moves, variant = '' } = isFen ? { fen: new Position(text).fen(), tags: {}, moves: [] } : Chess.parsePgn(text);
     if (!isFen && !moves.length && !tags.FEN) throw new Error('No moves found');
-    newGame({ mode: 'analysis', rates: [], base: 0, inc: 0, left: [0, 0], fen, moves, names: [tags.White || 'White', tags.Black || 'Black'] });
+    newGame({ mode: 'analysis', variant, rated: false, rates: [], base: 0, inc: 0, left: [0, 0], fen, moves, names: [tags.White || 'White', tags.Black || 'Black'] });
     $('pgnNote').textContent = ''; show('Game'); go(0); save();
   } catch (e) { $('pgnNote').textContent = `Could not load that. ${e.message}`; }
 };
-
-// ---------- Start, picking up any saved game ----------
-function start(data) {
-  let saved = data?.game ? data : null;
-  try { saved ||= JSON.parse(localStorage.getItem(KEY)); } catch {}
-  try {
-    if (saved?.game) {
-      prefs = { ...prefs, ...saved.prefs };
-      controls(); show(saved.tab || 'New'); setGame(saved.game); flipped = !!saved.flipped;
-      render(); botTurn(); rateMoves(); return;
-    }
-  } catch (e) { console.warn('Saved game ignored', e); }
-  controls(); show('New'); newGame();
-}
-addEventListener('pagehide', () => game && save());
-const hot = window.claude?.hot;
-hot?.snapshot?.(state);
-if (hot?.ready) hot.ready(start); else start(hot?.data);
-}

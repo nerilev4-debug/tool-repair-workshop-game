@@ -1,7 +1,7 @@
 // The computer player: iterative-deepening alpha-beta with a transposition table.
 // Like chess.js, a single factory so it can be shipped to a worker as source.
 function createEngine(Chess) {
-  const { from, to, promo, uci, CAPTURE } = Chess;
+  const { from, to, promo, uci, CAPTURE, CENTRE } = Chess;
   const MATE = 30000, INF = 31000;
   const VALUE = [0, 100, 320, 330, 500, 900, 0];
 
@@ -43,7 +43,13 @@ function createEngine(Chess) {
         } else place[c] -= 12;
       } else if (t === 3) bishops[c]++;
     }
-    if (!pawns[0] && !pawns[1] && mat[0] < 400 && mat[1] < 400) return 0;
+    if (pos.variant) {
+      for (let c = 0; c < 2; c++) {
+        for (let t = 1; t < 6; t++) mat[c] += pos.pocket[c][t] * VALUE[t] * 1.1;
+        place[c] += [0, 70, 260, 0][pos.checks[c]] || 0;
+        if (pos.variant === 'koth') place[c] -= Math.min(...CENTRE.map(s => Math.max(Math.abs((s & 7) - (pos.kings[c] & 7)), Math.abs((s >> 4) - (pos.kings[c] >> 4))))) * 25;
+      }
+    } else if (!pawns[0] && !pawns[1] && mat[0] < 400 && mat[1] < 400) return 0;
     const mid = Math.min(phase, 24) / 24;
     for (const s of list) {
       const c = b[s] >> 3, f = (s & 7) + 1, r = s >> 4, foe = rear[c ^ 1];
@@ -90,6 +96,7 @@ function createEngine(Chess) {
 
   function quiesce(pos, alpha, beta, ply) {
     tick();
+    if (pos.variant && pos.won()) return ply - MATE;
     const checked = pos.inCheck();
     if (!checked || ply > 60) {
       const stand = evaluate(pos);
@@ -109,6 +116,7 @@ function createEngine(Chess) {
   }
 
   function search(pos, depth, alpha, beta, ply, nullOk) {
+    if (pos.variant && pos.won()) return ply - MATE;
     if (pos.half >= 100 || pos.repetitions() > 1) return 0;
     const checked = pos.inCheck();
     if (checked) depth++;
@@ -168,7 +176,7 @@ function createEngine(Chess) {
   // `only` limits the search to some first moves; `keep` reuses what the last search learned.
   function think(pos, { ms = 500, depth = 40, only = null, keep = false } = {}) {
     let root = only ? [...only] : pos.legal();
-    if (!root.length) return { move: null, cp: pos.inCheck() ? (pos.side ? MATE : -MATE) : 0, pv: [], depth: 0 };
+    if (!root.length) return { move: null, cp: pos.inCheck() || pos.won() ? (pos.side ? MATE : -MATE) : 0, pv: [], depth: 0 };
     const mark = pos.stack.length;
     nodes = 0; killers.fill(0); history.fill(0); if (!keep) ttInfo.fill(0);
     deadline = Infinity; // depth 1 always completes
@@ -214,6 +222,7 @@ function createEngine(Chess) {
     { depth: 1, noise: 420 }, { depth: 1, noise: 240 }, { depth: 1, noise: 120 }, { depth: 2, noise: 110 }, { depth: 2, noise: 55 },
     { depth: 3, noise: 50 }, { depth: 3, noise: 20 }, { ms: 60 }, { ms: 350 }, { ms: 1600 },
     { ms: 250, book: 'gotham' }, { ms: 2200, book: 'magnus' }, { ms: 600, book: 'hikaru' }, { depth: 1, noise: 170, flair: 60, book: 'jynxzi' },
+    { ms: 900, book: 'hans' }, { depth: 3, noise: 40, flair: 15, book: 'botez' }, { ms: 1900, book: 'fischer' },
   ];
   // Opening lines each player bot steers for: [as White, as Black]. Only its own moves are chosen from them.
   const BOOKS = {
@@ -229,6 +238,15 @@ function createEngine(Chess) {
     jynxzi: [
       ['e4 e5 Qh5 Nc6 Bc4', 'e4 e5 Bc4 Nc6 Qh5', 'e4 c5 Bc4', 'e4 d5 exd5', 'e4 e6 Qf3'],
       ['e4 e5 Nf3 Qf6', 'e4 e5 Bc4 Qh4', 'd4 d5 c4 dxc4', 'd4 d5 Bf4 Bf5']],
+    hans: [
+      ['d4 Nf6 c4 e6 Nc3 Bb4', 'd4 d5 c4 e6 Nc3', 'e4 c5 Nf3 d6 d4', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3', 'c4 e5 Nc3', 'Nf3 d5 d4'],
+      ['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5', 'd4 Nf6 c4 e6 Nc3 Bb4', 'd4 Nf6 c4 e6 Nf3 d5', 'c4 e5', 'Nf3 Nf6']],
+    botez: [
+      ['e4 c5 Nf3 d6 d4 cxd4 Nxd4', 'e4 e5 Nf3 Nc6 Bc4', 'e4 e5 Nf3 Nc6 d4 exd4 Bc4', 'e4 c6 d4 d5 exd5 cxd5 c4', 'e4 e6 d4 d5 Nc3', 'd4 d5 c4'],
+      ['e4 e5 Nf3 Nc6 Bb5 a6', 'e4 e5 Nf3 Nc6 Bc4 Nf6', 'e4 c5 Nf3 e6', 'd4 Nf6 c4 g6 Nc3 Bg7', 'd4 d5 c4 c6']],
+    fischer: [
+      ['e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4', 'e4 c5 Nf3 Nc6 d4', 'e4 c6 Nc3 d5 Nf3', 'e4 e6 d4 d5 Nc3', 'e4 d5 exd5'],
+      ['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O', 'd4 Nf6 c4 g6 Nc3 d5', 'd4 Nf6 Nf3 g6', 'c4 Nf6 Nc3 g6', 'Nf3 Nf6 g3 g6']],
   };
   function fromBook(pos, book, sans, random) {
     const lines = BOOKS[book][pos.side].map(l => l.split(' ')).filter(l => l.length > sans.length && sans.every((s, i) => l[i] === s));
@@ -240,16 +258,17 @@ function createEngine(Chess) {
     if (known) return { move: uci(known), cp: 0, pv: [], depth: 0, book: true };
     if (!L.noise) return think(pos, { ms: Math.min(L.ms, ms) });
     ttInfo.fill(0); killers.fill(0); history.fill(0); nodes = 0; deadline = Infinity;
+    const depth = pos.variant === 'zh' ? Math.min(L.depth, 2) : L.depth; // drops make every ply far wider
     let pick = null, top = -Infinity, score = 0;
     for (const m of pos.legal()) {
       pos.make(m);
-      const v = -search(pos, L.depth - 1, -INF, INF, 1, false);
+      const v = -search(pos, depth - 1, -INF, INF, 1, false);
       const showy = L.flair && (pos.inCheck() || m & CAPTURE) ? L.flair : 0;
       pos.undo();
       const felt = v + (v > MATE - 5 && level > 1 ? 0 : showy + (random() + random() - 1) * L.noise);
       if (felt > top) { top = felt; pick = m; score = v; }
     }
-    return { move: pick && uci(pick), cp: pos.side ? -score : score, pv: [], depth: L.depth };
+    return { move: pick && uci(pick), cp: pos.side ? -score : score, pv: [], depth };
   }
 
   // What the side to move wins, in centipawns, by capturing on s when both sides then trade sensibly.
@@ -271,12 +290,12 @@ function createEngine(Chess) {
     const end = played.outcome();
     played.undo();
     // Drop the game's history: one repeat of an old position is not yet a draw.
-    const pos = new Chess.Position(played.fen()), legal = pos.legal(), m = pos.find(text);
+    const pos = new Chess.Position(played.fen(), played.variant), legal = pos.legal(), m = pos.find(text);
     const top = think(pos, { ms }), depth = top.depth, others = legal.filter(x => x !== m);
     // Judge the played move at the same depth as the best one, so the two compare fairly.
-    let bestCp = top.cp, best = top.move, cp = top.cp;
+    let bestCp = top.cp, best = top.move, cp = top.cp, reply = top.pv[1];
     if (best !== text) {
-      cp = think(pos, { ms: ms * 2, depth, only: [m], keep: true }).cp;
+      ({ cp, pv: [, reply] } = think(pos, { ms: ms * 2, depth, only: [m], keep: true }));
       if (pos.side ? cp <= bestCp : cp >= bestCp) { best = text; bestCp = cp; }
     }
     const secondCp = best === text && others.length ? think(pos, { ms, depth, only: others, keep: true }).cp : null;
@@ -289,21 +308,22 @@ function createEngine(Chess) {
       if (t > 1 && t < 6 && p >> 3 !== pos.side) risk = Math.max(risk, exchange(pos, s));
     }
     const easy = taken - exchange(pos, to(m)) >= 200; // simply takes something loose
+    const answer = reply && pos.find(reply), replySan = answer ? pos.san(answer) : null;
     pos.undo();
     if (end) cp = end.score === '1-0' ? MATE : end.score === '0-1' ? -MATE : 0;
-    return { move: text, best, bestCp, cp, secondCp, legal: legal.length, mates: end?.reason === 'checkmate', sacrifice: !promo(m) && risk - taken >= 200, easy };
+    return { move: text, best, bestCp, cp, secondCp, legal: legal.length, mates: !!end && end.score !== '1/2-1/2', sacrifice: !promo(m) && risk - taken >= 200, easy, hangs: risk - taken >= 200, reply: replySan };
   }
 
   // One request in, one answer out: { fen, moves, kind, level, ms }.
   function handle(job) {
-    const pos = new Chess.Position(job.fen), sans = [], track = job.kind === 'play' && LEVELS[job.level].book;
+    const pos = new Chess.Position(job.fen, job.variant), sans = [], track = job.kind === 'play' && LEVELS[job.level].book;
     for (const u of job.moves || []) {
       const m = pos.find(u);
       if (track) sans.push(pos.san(m).replace(/[+#]/, ''));
       pos.make(m);
     }
     if (job.kind === 'rate') return rate(pos, job.move, job.ms);
-    return job.kind === 'play' ? play(pos, job.level, job.ms, Math.random, job.fen === Chess.START ? sans : null) : think(pos, job);
+    return job.kind === 'play' ? play(pos, job.level, job.ms, Math.random, job.fen === Chess.START && !job.variant ? sans : null) : think(pos, job);
   }
   return { think, rate, play, evaluate, handle, MATE, LEVELS, BOOKS };
 }
