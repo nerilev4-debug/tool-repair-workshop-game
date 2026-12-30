@@ -17,7 +17,7 @@ A chess club for the browser, with no dependencies.
 **Online** (needs the server)
 - Accounts, live games by link or open challenge, chat, tournaments, a leaderboard, and your progress on every device
 
-The player bots are unofficial fan tributes. They are not made or endorsed by the players, and their chat lines are invented. Ratings use the club's own scale and don't match other sites.
+The player bots are unofficial fan tributes. They are not made or endorsed by the players, and their chat lines are invented. Bot ratings run from about 250 to 2500. They are estimates from matches between the bots and against Stockfish at set Elo levels, so expect them to differ from other sites. Player bots can play at easy, medium or full strength.
 
 ## Run it
 

@@ -216,12 +216,18 @@ function createEngine(Chess) {
     return { move: uci(result.move), cp: pos.side ? -result.score : result.score, pv: pv.map(uci), depth: result.depth };
   }
 
-  // Levels 1 to 10, then the player bots. Weaker ones look less far ahead and misjudge each
-  // move by a random amount (`noise`, in centipawns). `flair` overrates checks and captures.
+  // Levels 1 to 10, then the player bots. Weaker ones err the way people do:
+  //   blind: chance of judging a move without looking at the replies, which is how pieces get left hanging
+  //   miss:  chance of not noticing one of their own captures or checks
+  //   noise: random misjudgement of every move, in centipawns
+  // `flair` overrates checks and captures.
   const LEVELS = [
-    { depth: 1, noise: 420 }, { depth: 1, noise: 240 }, { depth: 1, noise: 120 }, { depth: 2, noise: 110 }, { depth: 2, noise: 55 },
-    { depth: 3, noise: 50 }, { depth: 3, noise: 20 }, { ms: 60 }, { ms: 350 }, { ms: 1600 },
-    { ms: 250, book: 'gotham' }, { ms: 2200, book: 'magnus' }, { ms: 600, book: 'hikaru' }, { depth: 1, noise: 170, flair: 60, book: 'jynxzi' },
+    { depth: 1, noise: 300, blind: .5, miss: .5 }, { depth: 1, noise: 240, blind: .32, miss: .4 },
+    { depth: 1, noise: 200, blind: .22, miss: .32 }, { depth: 1, noise: 160, blind: .14, miss: .24 },
+    { depth: 1, noise: 130, blind: .08, miss: .16 }, { depth: 1, noise: 105, blind: .04, miss: .1 },
+    { depth: 2, noise: 150, blind: .05, miss: .1 }, { depth: 2, noise: 105, blind: .02, miss: .05 },
+    { depth: 2, noise: 60, blind: .006, miss: .015 }, { depth: 3, noise: 40 },
+    { ms: 250, book: 'gotham' }, { ms: 2200, book: 'magnus' }, { ms: 600, book: 'hikaru' }, { depth: 1, noise: 160, blind: .14, miss: .15, flair: 60, book: 'jynxzi' },
     { ms: 900, book: 'hans' }, { depth: 3, noise: 40, flair: 15, book: 'botez' }, { ms: 1900, book: 'fischer' },
   ];
   // Opening lines each player bot steers for: [as White, as Black]. Only its own moves are chosen from them.
@@ -253,8 +259,8 @@ function createEngine(Chess) {
     return lines.length ? pos.parseSan(lines[random() * lines.length | 0][sans.length]) : null;
   }
   // `sans` is the game so far, given only when it began from the normal starting position.
-  function play(pos, level, ms = Infinity, random = Math.random, sans = null) {
-    const L = LEVELS[level], known = L.book && sans && fromBook(pos, L.book, sans, random);
+  function play(pos, level, ms = Infinity, random = Math.random, sans = null, ease = null) {
+    const { book, flair } = LEVELS[level], L = ease === null ? LEVELS[level] : { ...LEVELS[ease], book, flair }, known = L.book && sans && fromBook(pos, L.book, sans, random);
     if (known) return { move: uci(known), cp: 0, pv: [], depth: 0, book: true };
     if (!L.noise) return think(pos, { ms: Math.min(L.ms, ms) });
     ttInfo.fill(0); killers.fill(0); history.fill(0); nodes = 0; deadline = Infinity;
@@ -262,10 +268,12 @@ function createEngine(Chess) {
     let pick = null, top = -Infinity, score = 0;
     for (const m of pos.legal()) {
       pos.make(m);
-      const v = -search(pos, depth - 1, -INF, INF, 1, false);
-      const showy = L.flair && (pos.inCheck() || m & CAPTURE) ? L.flair : 0;
+      const forcing = m & CAPTURE || pos.inCheck();
+      if (pick && forcing && random() < (L.miss || 0)) { pos.undo(); continue; }
+      const v = random() < (L.blind || 0) ? -evaluate(pos) : -search(pos, depth - 1, -INF, INF, 1, false);
+      const showy = L.flair && forcing ? L.flair : 0;
       pos.undo();
-      const felt = v + (v > MATE - 5 && level > 1 ? 0 : showy + (random() + random() - 1) * L.noise);
+      const felt = v + (v > MATE - 5 && !L.miss ? 0 : showy + (random() + random() - 1) * L.noise);
       if (felt > top) { top = felt; pick = m; score = v; }
     }
     return { move: pick && uci(pick), cp: pos.side ? -score : score, pv: [], depth };
@@ -323,7 +331,7 @@ function createEngine(Chess) {
       pos.make(m);
     }
     if (job.kind === 'rate') return rate(pos, job.move, job.ms);
-    return job.kind === 'play' ? play(pos, job.level, job.ms, Math.random, job.fen === Chess.START && !job.variant ? sans : null) : think(pos, job);
+    return job.kind === 'play' ? play(pos, job.level, job.ms, Math.random, job.fen === Chess.START && !job.variant ? sans : null, job.ease ?? null) : think(pos, job);
   }
   return { think, rate, play, evaluate, handle, MATE, LEVELS, BOOKS };
 }

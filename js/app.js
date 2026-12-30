@@ -6,29 +6,29 @@ const KEY = 'club-chess.v1', MATE = 30000;
 
 const LEVELS = 10; // the first ten bots are the numbered levels, the rest are the player bots
 const BOTS = [
-  { name: 'Pip', face: 'P', about: 'Just learned the rules. Leaves pieces hanging all over the place.' },
-  { name: 'Dot', face: 'P', about: 'Knows what the pieces are worth, most of the time.' },
+  { name: 'Pip', face: 'P', about: 'Just learned how the pieces move. Leaves them hanging all over the place.' },
+  { name: 'Dot', face: 'P', about: 'Knows what the pieces are worth, but often forgets to look.' },
   { name: 'Nell', face: 'N', about: 'Loves a capture, rarely checks what comes back.' },
-  { name: 'Colt', face: 'N', about: 'Has started to look at your reply, but gets distracted.' },
-  { name: 'Basil', face: 'B', about: 'Spots simple threats but misses two-move ideas.' },
-  { name: 'Juno', face: 'B', about: 'Sees short tactics, with the odd careless move.' },
-  { name: 'Rocco', face: 'R', about: 'Solid and careful. You will need a plan.' },
-  { name: 'Iris', face: 'R', about: 'The engine playing on instinct. Seldom drops anything.' },
-  { name: 'Regina', face: 'Q', about: 'Thinks for a third of a second, which is plenty.' },
-  { name: 'Rex', face: 'K', about: 'Deep calculation. Expect to be punished for every slip.' },
-  { name: 'Gotham bot', face: 'N', tint: '#2f6fa8', about: 'Teaches while it beats you. London and Vienna as White, Caro–Kann as Black. Plays around level 9.',
+  { name: 'Colt', face: 'N', about: 'Getting the hang of it. Still drops a piece most games.' },
+  { name: 'Basil', face: 'B', about: 'Sees most simple captures and misses the rest.' },
+  { name: 'Juno', face: 'B', about: 'Usually keeps pieces safe, with a careless move now and then.' },
+  { name: 'Rocco', face: 'R', about: 'Looks at your reply before moving. Plans are still a mystery.' },
+  { name: 'Iris', face: 'R', about: 'A steady club player who slips under pressure.' },
+  { name: 'Regina', face: 'Q', about: 'Rarely gives anything away. You will need a tactic.' },
+  { name: 'Rex', face: 'K', about: 'Sees three moves deep and seldom blunders.' },
+  { name: 'Gotham bot', face: 'N', tint: '#2f6fa8', about: 'Teaches while it plays. London and Vienna as White, Caro–Kann as Black.',
     chat: { start: ['Let’s get a lesson out of this one.', 'Develop, castle, then we talk.'], capture: ['And that piece is gone. Was it defended?', 'Always count attackers and defenders.'], lost: ['Good capture. I’m going to need a recap of that.', 'Okay, you saw it. Nice.'], check: ['Checks, captures, attacks. In that order.'], win: ['Go review that one. The lesson is in there.'], lose: ['You beat the teacher. Well played!'], blunder: ['Pause. Before you move, ask what I want to do next.', 'That one goes in the lesson plan, under what not to do.'], brilliant: ['Hold on. That is a seriously good move!', 'I would show that one to a class.'], draw: ['A draw. Nobody has to delete anything.'] } },
-  { name: 'Magnus bot', face: 'K', tint: '#8793a0', about: 'Classical openings, the longest think of any bot, and it never agrees to a draw. The toughest opponent here.',
+  { name: 'Magnus bot', face: 'K', tint: '#8793a0', about: 'Classical openings, the longest think of any bot, and it never agrees to a draw.',
     chat: { start: ['Any opening is fine.', 'Let’s just play chess.'], capture: ['That helps.', 'A small edge is enough.'], lost: ['Hm. Interesting.', 'I can still play this.'], check: ['Check.'], win: ['The endgame was always coming.'], lose: ['Deserved. Again?'], blunder: ['That should be enough.', 'You had better.'], brilliant: ['Very nice.', 'I respect that.'], draw: ['I would have played on.'] } },
-  { name: 'Hikaru bot', face: 'Q', tint: '#b3402e', about: 'Moves almost at once. Offbeat b3 openings as White, King’s Indian and Najdorf as Black. Best met with a fast clock.',
+  { name: 'Hikaru bot', face: 'Q', tint: '#b3402e', about: 'Moves almost at once. Offbeat b3 openings as White, King’s Indian and Najdorf as Black.',
     chat: { start: ['Quick one? Quick one.', 'Let’s go, fast hands.'], capture: ['Takes, takes, and I’m just up here.', 'That one’s free, thank you.'], lost: ['Okay, okay, still fine.', 'Wait, did I just give that away?'], check: ['Check, and the clock’s ticking.'], win: ['Good game. Run it back?'], lose: ['No way. Okay, next game.'], blunder: ['Oh, that’s just losing. Thanks!', 'Too slow, and also a blunder.'], brilliant: ['Wait, that’s actually clean.', 'Okay, you’re cooking.'], draw: ['Draw. Next!'] } },
-  { name: 'Jynxzi bot', face: 'R', tint: '#6b4aa3', about: 'Loud, fearless and still learning. Brings the queen out early and takes anything it can. Plays around level 2 or 3.',
+  { name: 'Jynxzi bot', face: 'R', tint: '#6b4aa3', about: 'Loud, fearless and still learning. Brings the queen out early and takes anything it can.',
     chat: { start: ['I’ve been practising. You’re in trouble!', 'Queen’s coming out. Stop me!'], capture: ['GIVE ME THAT!', 'Free piece! Is it free? It’s free!'], lost: ['WHAT? Where did that come from?!', 'That was on purpose. Kind of.'], check: ['CHECK! CHECK! CHECK!'], win: ['I’M A CHESS GENIUS!'], lose: ['No! One more. ONE MORE!'], blunder: ['HA! Even I saw that one!', 'You’re playing like ME right now!'], brilliant: ['WHAT IS THAT MOVE?! How?!', 'Are you a grandmaster or something?!'], draw: ['A draw?! Who even won?'] } },
-  { name: 'Hans bot', face: 'N', tint: '#4d7f86', about: 'Confident and combative. Plays main lines and keeps the tension. Close to level 10.',
+  { name: 'Hans bot', face: 'N', tint: '#4d7f86', about: 'Confident and combative. Plays main lines and keeps the tension.',
     chat: { start: ['Let the chess speak for itself.'], capture: ['Exactly as planned.'], lost: ['Fine. I have plenty left.'], check: ['Check. Your problem now.'], win: ['Told you.'], lose: ['Good game. I’ll be back.'], draw: ['I was pressing the whole time.'], blunder: ['You’ll regret that one.'], brilliant: ['All right, that was strong.'] } },
-  { name: 'Botez bot', face: 'Q', tint: '#c0587e', about: 'Open, tactical games for fun, and the queen is never quite safe. Plays between levels 6 and 7.',
+  { name: 'Botez bot', face: 'Q', tint: '#c0587e', about: 'Open, tactical games for fun, and the queen is never quite safe.',
     chat: { start: ['Coffee, chess, let’s go!', 'No promises about my queen.'], capture: ['Yoink!'], lost: ['It was a gambit. Obviously.'], check: ['Check! Love it.'], win: ['GG! That was fun.'], lose: ['You got me. Rematch?'], draw: ['Friendship wins.'], blunder: ['Oh no. We’ve all been there.'], brilliant: ['Clip that! What a move!'] } },
-  { name: 'Bobby bot', face: 'K', tint: '#a07a3c', about: 'A tribute to Bobby Fischer’s openings: 1. e4 and the Ruy López exchange as White, Najdorf and King’s Indian as Black. About level 10.',
+  { name: 'Bobby bot', face: 'K', tint: '#a07a3c', about: 'A tribute to Bobby Fischer’s openings: 1. e4 and the Ruy López exchange as White, Najdorf and King’s Indian as Black.',
     chat: { start: ['Best by test: the king’s pawn.'], capture: ['Precise, isn’t it?'], lost: ['A small price.'], check: ['Check.'], win: ['Good moves win games.'], lose: ['You found the best moves. Well done.'], draw: ['Half a point is not enough.'], blunder: ['Not accurate.'], brilliant: ['That is a real move.'] } },
 ];
 const MODES = [['bot', 'Computer'], ['ladder', 'Bot ladder'], ['local', 'Two players'], ['analysis', 'Analysis']];
@@ -39,6 +39,8 @@ const RULES = {
   '3check': 'You also win by giving check three times.',
   zh: 'Pieces you capture become yours. Tap one beside your name, then an empty square, to drop it.',
 };
+// Player bots can play at an easier level's strength: engine level, or '' for all they have.
+const EASES = [['3', 'Easy'], ['7', 'Medium'], ['', 'Full strength']];
 const SIDES = [['w', 'White'], ['r', 'Random'], ['b', 'Black']];
 const TIMES = [['', 'No clock'], ['1+0', '1 + 0'], ['3+2', '3 + 2'], ['5+0', '5 + 0'], ['10+0', '10 + 0'], ['15+10', '15 + 10'], ['30+0', '30 + 0']];
 const THEMES = [['green', 'Green'], ['walnut', 'Walnut'], ['blue', 'Blue'], ['coral', 'Coral'], ['night', 'Night']];
@@ -46,7 +48,7 @@ const SETS = [['classic', 'Classic'], ['wood', 'Wood'], ['flat', 'Flat'], ['lett
 const TONES = [['wood', 'Wood'], ['soft', 'Soft'], ['arcade', 'Arcade']];
 
 // ---------- State. `game` and `prefs` are plain JSON and are what gets saved. ----------
-let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, rate: true, sound: true, eval: false, variant: '', rated: true, coach: false, blind: false, pieces: 'classic', tones: 'wood', record: {} };
+let prefs = { mode: 'bot', level: 2, side: 'w', time: '10+0', board: 'green', dots: true, rate: true, sound: true, eval: false, variant: '', rated: true, coach: false, blind: false, ease: '3', pieces: 'classic', tones: 'wood', record: {} };
 let game, line; // line[i] = the position after i moves: { fen, san, uci, check }
 let live;       // Position at the end of the line
 let view = 0, flipped = false, selected = -1, targets = [], cursor = square('e2');
@@ -64,7 +66,8 @@ function newGame(over = {}) {
   trainer = parked = null;
   const climb = prefs.mode === 'ladder' && !over.mode, variant = over.variant ?? (climb ? '' : prefs.variant);
   const side = prefs.side === 'r' ? 'wb'[Math.random() * 2 | 0] : prefs.side;
-  setGame({ mode: climb ? 'bot' : prefs.mode, level: climb ? LADDER[nextRung()] : prefs.level, ladder: climb, variant, rated: (climb || prefs.mode === 'bot') && !variant && prefs.rated && !prefs.eval && !prefs.coach, human: side, base: base * 60000, inc: inc * 1000, fen: variant === '960' ? Chess.start960(Math.random() * 960 | 0) : START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: false, rates: [], ...over });
+  const level = climb ? LADDER[nextRung()] : prefs.level;
+  setGame({ mode: climb ? 'bot' : prefs.mode, level, ease: climb ? null : easeFor(level), ladder: climb, variant, rated: (climb || prefs.mode === 'bot') && !variant && prefs.rated && !prefs.eval && !prefs.coach, human: side, base: base * 60000, inc: inc * 1000, fen: variant === '960' ? Chess.start960(Math.random() * 960 | 0) : START, moves: [], left: [base * 60000, base * 60000], clocks: [], result: null, review: false, rates: [], ...over });
   flipped = !free() && game.human === 'b';
   chat = ''; talk('start'); render(); save(); botTurn();
 }
@@ -132,7 +135,7 @@ async function botTurn() {
   thinking = true;
   const mine = token, began = performance.now();
   const ms = game.base ? Math.max(40, Math.min(remaining(turn()) / 30, 1600)) : Infinity;
-  const { move } = await player.ask({ kind: 'play', level: game.level, ms, ...jobAt(line.length - 1) });
+  const { move } = await player.ask({ kind: 'play', level: game.level, ease: game.ease, ms, ...jobAt(line.length - 1) });
   const wait = game.base && remaining(turn()) < 20000 ? 100 : BOTS[game.level].name === 'Hikaru bot' ? 250 : 500;
   await new Promise(r => setTimeout(r, wait - (performance.now() - began)));
   if (mine !== token) return;
@@ -442,7 +445,7 @@ function drawPlayers() {
   for (const id of ['top', 'bottom']) {
     const c = (id === 'top') === flipped ? 0 : 1, bot = !human(c);
     let who = game.names?.[c] || (c ? 'Black' : 'White'), tint = '', face = c ? 'p' : 'P';
-    if (game.mode === 'bot') { who = bot ? `${BOTS[game.level].name} (${BOT_ELO[game.level]})` : `You (${club.rating.value})`; if (bot) { tint = BOTS[game.level].tint; face = BOTS[game.level].face; if (c) face = face.toLowerCase(); } }
+    if (game.mode === 'bot') { who = bot ? `${BOTS[game.level].name} (${botElo(game.level, game.ease)})` : `You (${club.rating.value})`; if (bot) { tint = BOTS[game.level].tint; face = BOTS[game.level].face; if (c) face = face.toLowerCase(); } }
     // Net gains: what this side has captured beyond even trades.
     const net = [1, 2, 3, 4, 5].flatMap(t => Array(Math.max(0, count[c][t] - count[c ^ 1][t])).fill(LETTERS[t + (c ^ 1) * 8]));
     const lead = total[c] - total[c ^ 1];
@@ -689,12 +692,13 @@ function setup() {
   if (climb) drawLadder();
   $('timeField').hidden = prefs.mode === 'analysis';
   for (const el of document.querySelectorAll('#bots input,#stars input')) el.checked = +el.value === prefs.level;
-  $('botAbout').innerHTML = `<b>${BOTS[prefs.level].name}</b>${prefs.level < LEVELS ? `, level ${prefs.level + 1}` : ''}, rated about ${BOT_ELO[prefs.level]}. ${BOTS[prefs.level].about}`;
+  $('easeField').hidden = prefs.level < LEVELS || BOT_ELO[prefs.level] < 1000;
+  $('botAbout').innerHTML = `<b>${BOTS[prefs.level].name}</b>${prefs.level < LEVELS ? `, level ${prefs.level + 1}` : ''}, rated about ${botElo(prefs.level, easeFor(prefs.level))}. ${BOTS[prefs.level].about}`;
   $('start').textContent = climb ? `Challenge ${BOTS[LADDER[nextRung()]].name}` : prefs.mode === 'analysis' ? 'Open board' : prefs.mode === 'bot' ? `Play ${BOTS[prefs.level].name}` : 'Play';
 }
 function controls() {
-  radios('modes', 'mode', MODES, setup); radios('variants', 'variant', VARIANTS, setup); radios('sides', 'side', SIDES); radios('times', 'time', TIMES);
-  const card = (b, i) => [i, `<i${b.tint ? ` style="background:${b.tint}"` : ''}>${pieceSvg(b.face)}</i>${i < LEVELS ? `<span class="sr">${b.name}, level </span>${i + 1}` : b.name.replace(' bot', '')}`];
+  radios('modes', 'mode', MODES, setup); radios('variants', 'variant', VARIANTS, setup); radios('eases', 'ease', EASES, setup); radios('sides', 'side', SIDES); radios('times', 'time', TIMES);
+  const card = (b, i) => [i, `<i${b.tint ? ` style="background:${b.tint}"` : ''}>${pieceSvg(b.face)}</i>${i < LEVELS ? `<span class="sr">${b.name}, level </span>${i + 1}<small>${BOT_ELO[i]}</small>` : b.name.replace(' bot', '')}`];
   const cards = BOTS.map(card);
   radios('bots', 'level', cards.slice(0, LEVELS), setup); radios('stars', 'level', cards.slice(LEVELS), setup);
   const paint = () => {
@@ -754,9 +758,9 @@ $('resign').onclick = () => { // the second press within three seconds confirms
 $('overReview').onclick = $('reviewBtn').onclick = review;
 $('overClose').onclick = () => { $('over').hidden = true; };
 $('overAgain').onclick = $('again').onclick = () => {
-  const { mode, level, human, base, inc, variant } = game;
+  const { mode, level, ease, human, base, inc, variant } = game;
   if (game.ladder) { prefs.mode = 'ladder'; controls(); return show('New'); }
-  newGame({ mode, level, human, base, inc, variant, rated: mode === 'bot' && !variant && prefs.rated && !prefs.eval && !prefs.coach, left: [base, base] }); show('Game'); save();
+  newGame({ mode, level, ease, human, base, inc, variant, rated: mode === 'bot' && !variant && prefs.rated && !prefs.eval && !prefs.coach, left: [base, base] }); show('Game'); save();
 };
 
 // ---------- PGN and FEN ----------

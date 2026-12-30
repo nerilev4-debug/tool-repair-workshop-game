@@ -77,6 +77,18 @@ test('every level plays legal games, and strong beats weak', () => {
     if (b === 11) assert.equal(p.outcome()?.score, '0-1');
   }
 });
+test('weak levels leave pieces hanging, and player bots can be eased', () => {
+  let hung = 0, hard = 0;
+  for (let i = 0; i < 60; i++) {
+    // White's queen on d1 is attacked by the knight on e3.
+    const fen = 'r1bqkb1r/pppp1ppp/2n5/4p3/4P3/3Pn3/PPP2PPP/RNBQKB1R w KQkq - 0 6';
+    const safe = level => { const p = new Position(fen); p.make(p.find(Engine.play(p, level).move)); return !p.legal().some(m => (p.board[Chess.to(m)] & 7) === 5); };
+    hung += !safe(0); hard += !safe(9);
+  }
+  assert.ok(hung > 10, `level 1 kept its queen ${60 - hung} times`); assert.ok(hard < 5);
+  assert.equal(Engine.handle({ fen: Chess.START, moves: ['e2e4'], kind: 'play', level: 10, ease: 3 }).move, 'c7c6');
+  const began = Date.now(); Engine.play(new Position(), 11, Infinity, Math.random, null, 3); assert.ok(Date.now() - began < 500);
+});
 test('player bots: book lines are legal and get played', () => {
   for (const sides of Object.values(Engine.BOOKS)) for (const line of sides.flat()) run(line);
   assert.equal(Engine.handle({ fen: Chess.START, moves: ['e2e4'], kind: 'play', level: 10 }).move, 'c7c6');

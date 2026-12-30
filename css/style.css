@@ -146,3 +146,4 @@ input[type=text],input[type=password],select{font:inherit;color:inherit;width:10
 #tabOnline.new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--act);margin-left:4px;vertical-align:2px}
 [role=tabpanel]>*{flex-shrink:0}#modes label{flex-basis:40%}
 summary{cursor:pointer;padding:10px 0;font-weight:600}.cup{margin-bottom:14px}
+#bots small{margin:0;color:inherit;font-weight:500;line-height:1.1}#easeField{margin-top:8px}

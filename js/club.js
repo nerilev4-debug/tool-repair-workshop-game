@@ -1,9 +1,11 @@
 // Your side of the club: rating, bot ladder, saved games and progress. Kept in this browser,
 // and copied to the club server when signed in (online.js).
 const CLUB_KEY = 'club-chess.club';
-// Rough strengths on this club's own scale, from games the bots played against each other.
-const BOT_ELO = [250, 450, 650, 1050, 1250, 1600, 1800, 2150, 2400, 2600, 2350, 2650, 2500, 550, 2550, 1700, 2620];
-const LADDER = [0, 1, 13, 2, 3, 4, 5, 15, 6, 7, 10, 8, 12, 14, 9, 16, 11];
+// Rough strengths: the bots played each other, and the middle ones played Stockfish at its 1320 Elo setting.
+const BOT_ELO = [250, 400, 500, 600, 700, 800, 950, 1150, 1350, 1800, 2200, 2500, 2300, 600, 2350, 1750, 2450];
+const easeFor = level => level >= 10 && BOT_ELO[level] > 1000 && prefs.ease !== '' ? +prefs.ease : null;
+const botElo = (level, ease) => BOT_ELO[ease ?? level];
+const LADDER = [0, 1, 2, 3, 13, 4, 5, 6, 7, 8, 15, 9, 10, 12, 14, 16, 11]; // weakest first, all at full strength
 let club = { rating: { value: 800, games: 0, log: [800] }, ladder: 0, games: [], mistakes: [], puzzle: { value: 800, count: 0, done: [] }, rush: 0, drills: {}, changed: 0 };
 try { club = { ...club, ...JSON.parse(localStorage.getItem(CLUB_KEY)) }; } catch {}
 const keep = () => {
@@ -42,7 +44,7 @@ function recordGame(how) {
   if (g.mode === 'bot') {
     (prefs.record[g.level] ||= [0, 0, 0])[how]++;
     if (g.rated && g.moves.length > 1) {
-      const r = club.rating, by = Math.max(100 - r.value, eloChange(r.value, BOT_ELO[g.level], [1, .5, 0][how], r.games));
+      const r = club.rating, by = Math.max(100 - r.value, eloChange(r.value, botElo(g.level, g.ease), [1, .5, 0][how], r.games));
       r.value += by; r.games++; r.log = [...r.log, r.value].slice(-200);
       lines.push(`Rating ${r.value} (${by < 0 ? '−' : '+'}${Math.abs(by)})`);
       if (g.ladder && !how && LADDER[club.ladder] === g.level) {
@@ -53,7 +55,7 @@ function recordGame(how) {
   }
   if (g.moves.length > 1) {
     g.saved = Date.now();
-    club.games = [{ id: g.saved, how, mode: g.mode, level: g.level, names: g.names, human: g.human, fen: g.fen, variant: g.variant, moves: [...g.moves], result: g.result }, ...club.games].slice(0, 100);
+    club.games = [{ id: g.saved, how, mode: g.mode, level: g.level, ease: g.ease, names: g.names, human: g.human, fen: g.fen, variant: g.variant, moves: [...g.moves], result: g.result }, ...club.games].slice(0, 100);
     if (game.rates.filter(Boolean).length === game.moves.length) sumUp();
   }
   keep(); return lines.join('. ');
@@ -109,6 +111,6 @@ $('paneYou').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'), g = b && club.games.find(x => x.id === +b.dataset.id);
   if (!g || !mayLeave(b)) return;
   trainer = parked = null;
-  setGame({ mode: g.mode, level: g.level, names: g.names, human: g.human, fen: g.fen, variant: g.variant, moves: [...g.moves], result: g.result, saved: g.id, base: 0, inc: 0, left: [0, 0], clocks: [], rates: [] });
+  setGame({ mode: g.mode, level: g.level, ease: g.ease, names: g.names, human: g.human, fen: g.fen, variant: g.variant, moves: [...g.moves], result: g.result, saved: g.id, base: 0, inc: 0, left: [0, 0], clocks: [], rates: [] });
   chat = ''; flipped = g.human === 'b'; review();
 });
